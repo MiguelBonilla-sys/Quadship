@@ -1,0 +1,518 @@
+# Tasks: QuadShip
+
+> 🔴 Not started | 🟡 In progress | 🟢 Done
+> IDs `TK-NNN` (para no confundirlos con las amenazas `T-NN` del [threat model](security/threat-model.md)). Formato: `TK — tarea — *features · amenazas* — est.` + Acceptance (EARS) + dependencias. Ninguna task supera 1 día (8 h).
+> Hitos: **M1** semanas 1-4 · **M2** 5-8 (núcleo usable) · **M3** 9-13 · **M4** 14-17 · **M5** 18-21 · **M6** 22-26. Si el plazo se corre, se recorta P2 empezando por el final (M6 → M5).
+> **Capacidad vs. estimación:** ver §Resumen al final. La suma de estimaciones supera la capacidad de una persona sola; el plan asume que los agentes IA multiplican la capacidad. Si en M2 el avance real queda por debajo del 70 % de lo planificado, se re-planifica recortando P2 (decisión explícita, no implícita).
+
+## M1 — Fundaciones (semanas 1-4)
+
+- [ ] 🔴 TK-001: Scaffold del workspace (18 crates vacíos, `rust-toolchain.toml`, lints del workspace, `deny.toml`, `rustfmt.toml`, `web/` vacío) — *todas* — est: 8h
+  - Acceptance: When se corre `cargo clippy --workspace --all-targets -- -D warnings` y `cargo deny check`, ambos shall terminar con código 0.
+  - Depends on: —
+- [ ] 🔴 TK-002: Activar los workflows `ci.yml` y `security.yml` sobre el workspace real (cache, nextest, cobertura) — *todas · T-40* — est: 4h
+  - Acceptance: When se abre un PR, el CI shall correr fmt, clippy, nextest, cargo-deny, CodeQL, Semgrep, gitleaks y zizmor y quedar verde.
+  - Depends on: TK-001
+- [ ] 🔴 TK-003: Test de arquitectura de dependencias entre crates (vía `cargo metadata`) — *RNF-082* — est: 4h
+  - Acceptance: When un crate adapter declara una dependencia hacia otro adapter, o `qs-domain` hacia cualquier crate interno, el test shall fallar indicando la arista prohibida.
+  - Depends on: TK-001
+- [ ] 🔴 TK-004: Spike: traductor compose → Quadlet sobre el catálogo de Coolify (medir % traducible) — *F7, F16 · T-21* — est: 8h
+  - Acceptance: When se ejecuta el spike sobre el commit pinneado del catálogo, shall producir `docs/spikes/compose.md` con el % traducible y las 10 claves no soportadas más frecuentes.
+  - Depends on: —
+- [ ] 🔴 TK-005: Spike: rendimiento de red rootless (pasta) vs rootful — *F8 · ADR-0003* — est: 4h
+  - Acceptance: When se corre el benchmark (wrk contra nginx), el reporte shall incluir req/s y p99 de ambos modos, y la ADR-0003 shall quedar confirmada o reemplazada por una nueva.
+  - Depends on: —
+- [ ] 🔴 TK-006: Spike: gestión de units rootless de otro usuario (`systemctl --user -M`, linger, subuid) sin shell — *F5, F8 · T-18* — est: 8h
+  - Acceptance: When el prototipo corre como root, shall crear un usuario, escribir un `.container`, arrancarlo y leer sus logs usando solo `Command` con argv (sin `sh -c`).
+  - Depends on: —
+- [ ] 🔴 TK-007: `qs-domain`: value objects (Fqdn, Slug, EnvKey, ImageRef, GitSha, CronExpr, DbIdent, SecretString) con proptest — *F6-F15, F33 · T-03, T-20* — est: 8h
+  - Acceptance: When se parsea un input inválido, cada VO shall devolver `DomainError::InvalidValue`; `DbIdent::generate` shall producir siempre `^qs_[a-z2-7]{16}$` (≤ 21 caracteres con sufijo de slot); `SecretString` shall imprimir `[REDACTED]` en Debug y Display; proptest de 10 000 casos verde.
+  - Depends on: TK-001
+- [ ] 🔴 TK-008: `qs-domain`: máquina de estados de `Deployment` + tests de todas las aristas — *F10, F11* — est: 8h
+  - Acceptance: When se aplica un evento no definido para el estado actual, `transition()` shall devolver `InvalidTransition`; cada arista del diagrama de architecture.md §7 shall tener un `DeployEvent` (incluidos `StartBuild`, `BuildFailed`, `CiTimeout`, `Superseded`, `RollbackRequested`) y un test.
+  - Depends on: TK-007
+- [ ] 🔴 TK-009: `qs-app`: Operation Registry, `Ctx`, `Actor`, `Authorizer` deny-by-default — *F3, F19, F20 · T-04* — est: 8h
+  - Acceptance: When una operación se despacha sin los permisos declarados, `dispatch` shall devolver `Forbidden`; un test shall fallar si alguna operación registrada no declara permisos o risk class.
+  - Depends on: TK-007
+- [ ] 🔴 TK-010: `qs-db`: pool, Unit of Work, migración 0001 (identidad y organizaciones) — *F2, F3* — est: 8h
+  - Acceptance: When `sqlx migrate run` corre sobre un Postgres vacío, shall crear las tablas del grupo "Identidad y acceso" del diccionario de datos, con el rol `quadship_app` sin privilegios de DDL.
+  - Depends on: TK-001
+- [ ] 🔴 TK-011: `audit_log` particionada + trigger append-only + cadena de hashes en el UoW — *F27 · T-19, T-32* — est: 8h
+  - Acceptance: When se intenta un UPDATE o DELETE sobre `audit_log`, Postgres shall rechazarlo; when dos transacciones concurrentes auditan en la misma org, la cadena shall quedar lineal (advisory lock por `chain_id`); when se borra la fila de `audit_pii` de un titular, la verificación de la cadena shall seguir dando OK.
+  - Depends on: TK-010
+- [ ] 🔴 TK-012: `qs-secrets`: KEK vía systemd-creds (archivo en dev), DEK por org, AES-256-GCM con AAD — *F15 · T-31, T-33* — est: 8h
+  - Acceptance: When se descifra con una AAD distinta o con otra DEK, shall devolver error; el round-trip de 10 000 valores aleatorios shall ser exacto.
+  - Depends on: TK-010
+- [ ] 🔴 TK-013: `qs-auth`: argon2id, login, sesiones (`__Host-` cookie, token hasheado, timeouts, rotación) — *F2 · T-01, T-02* — est: 8h
+  - Acceptance: When una sesión supera 2 h de inactividad o 12 h de vida, la siguiente request shall recibir 401; el token nunca shall guardarse en claro.
+  - Depends on: TK-010, TK-012
+- [ ] 🔴 TK-014: `qs-auth`: TOTP con anti-replay, recovery codes y step-up — *F2 · T-01* — est: 8h
+  - Acceptance: When se reutiliza un código TOTP ya aceptado, shall rechazarse; when una acción sensible llega con el factor fuerte de hace más de 15 min, shall responder 401 `step_up_required`.
+  - Depends on: TK-013
+- [ ] 🔴 TK-015: `qs-auth`: passkeys WebAuthn — *F2* — est: 8h
+  - Acceptance: When un usuario con passkey inicia sesión, el servidor shall exigir y verificar la aserción WebAuthn antes de emitir la sesión completa.
+  - Depends on: TK-013
+- [ ] 🔴 TK-016: Rate limit de login y respuestas genéricas — *F2 · T-01* — est: 4h
+  - Acceptance: When llegan 6 intentos fallidos en 1 min para una cuenta, el sexto shall recibir 429; los mensajes y tiempos de "usuario inexistente" y "contraseña incorrecta" shall ser indistinguibles (diferencia de mediana < 5 ms en 1 000 muestras).
+  - Depends on: TK-013
+- [ ] 🔴 TK-017: `qs-api`: axum, middlewares (request_id, timeouts, límite de body, headers CSP/HSTS), errores RFC 9457, OpenAPI con utoipa — *F19 · T-07* — est: 8h
+  - Acceptance: When se envía un body de más de 1 MiB, shall responder 413 en formato problem+json; toda respuesta shall incluir CSP, HSTS, nosniff y `Referrer-Policy`.
+  - Depends on: TK-009
+- [ ] 🔴 TK-018: CSRF (header obligatorio) y validación de Origin — *F2 · T-08* — est: 4h
+  - Acceptance: When una mutación llega sin `X-QS-CSRF` o con un `Origin` ajeno, shall responder 403.
+  - Depends on: TK-017
+- [ ] 🔴 TK-019: Endpoints de auth + setup inicial con token de un solo uso — *F1, F2 · T-42* — est: 8h
+  - Acceptance: When se intenta crear el primer admin sin el token de setup o con uno ya usado, shall responder 403 y auditar el intento.
+  - Depends on: TK-014, TK-017
+- [ ] 🔴 TK-020: RBAC: roles built-in, memberships, resource_grants e invitaciones de un solo uso — *F3 · T-04, T-05* — est: 8h
+  - Acceptance: When un `developer` intenta asignarse el rol `owner`, shall recibir 403; when una invitación se usa dos veces o después de 72 h, shall rechazarse.
+  - Depends on: TK-009, TK-010
+- [ ] 🔴 TK-021: Test de autorización generado por operación × rol × org — *F3 · T-04* — est: 8h
+  - Acceptance: When se registra una operación nueva, el test shall cubrirla automáticamente y fallar si un rol sin permiso, o un actor de otra org, obtiene algo distinto de 403/404.
+  - Depends on: TK-020
+- [ ] 🔴 TK-022: `web/`: scaffold Vue 3 + Vite + TS strict + Pinia + Router + PrimeVue/Tailwind + vue-i18n + ESLint + Vitest + cliente OpenAPI generado — *ADR-0011* — est: 8h
+  - Acceptance: When se corre `pnpm lint && pnpm typecheck && pnpm test && pnpm gen:api`, todo shall pasar y el diff del cliente generado shall quedar vacío.
+  - Depends on: TK-017
+- [ ] 🔴 TK-023: UI: shell, login, MFA y setup (W-01) — *F1, F2* — est: 8h
+  - Acceptance: When un usuario con TOTP inicia sesión en la UI, shall ver la pantalla de segundo factor y no acceder al dashboard sin completarla (test Playwright).
+  - Depends on: TK-019, TK-022
+- [ ] 🔴 TK-024: Embeber la SPA (rust-embed) y composition root `qs-server` — *F1* — est: 4h
+  - Acceptance: When se compila `quadshipd` en release, el binario shall servir la SPA sin archivos externos.
+  - Depends on: TK-022
+- [ ] 🔴 TK-025: Protocolo del agente: `agent.proto`, enum cerrado de comandos, servidor en el control plane, cliente en el agente — *F4 · T-18* — est: 8h
+  - Acceptance: When el agente recibe un comando fuera del enum o con argumentos fuera de la allowlist, shall rechazarlo sin ejecutarlo y reportar el error.
+  - Depends on: TK-001
+- [ ] 🔴 TK-026: CA interna, enrolamiento, certificados de 30 días, renovación y revocación — *F4 · T-17 · RS-099* — est: 8h
+  - Acceptance: When se revoca un server, su stream shall cerrarse en ≤ 5 s y la reconexión con ese certificado shall fallar; el mTLS shall terminar en `quadshipd:8443` (rustls) sin pasar por Caddy; when el token de enrolamiento se usa dos veces, la segunda shall fallar.
+  - Depends on: TK-025, TK-012
+- [ ] 🔴 TK-027: Agente: `EnsureProjectUser` (useradd, subuid disjunto, linger) + validación de prerequisitos del server — *F4, F5 · T-23* — est: 8h
+  - Acceptance: When se crean dos proyectos en el mismo server, sus rangos subuid shall ser disjuntos; when falta cgroups v2 o Podman ≥ 5.4, el server shall quedar `degraded` con la lista de faltantes.
+  - Depends on: TK-006, TK-026
+- [ ] 🔴 TK-028: `qs-engine`: modelo `UnitSet` + `IniWriter` con escape + snapshots — *F8 · T-20* — est: 8h
+  - Acceptance: When un valor contiene `\n`, `\r` o `\0`, `IniWriter` shall rechazarlo; la misma entrada shall producir siempre los mismos bytes (snapshot).
+  - Depends on: TK-007
+- [ ] 🔴 TK-029: Agente: `WriteQuadletUnits`, `SystemdAction`, `PullImage`, `StreamLogs` — *F8, F10* — est: 8h
+  - Acceptance: When se ordena iniciar una unit, el agente shall haber completado `PullImage` antes y fijado la imagen por digest; los logs shall llegar por stream.
+  - Depends on: TK-027, TK-028
+- [ ] 🔴 TK-030: Fuzz targets `ini_escape` y `quadlet_render` + workflow `fuzz.yml` — *F8 · T-20* — est: 4h
+  - Acceptance: When corre el fuzz de 10 min por target, shall terminar sin crashes.
+  - Depends on: TK-028
+- [ ] 🔴 TK-031: `qs-worker`: cola con SKIP LOCKED + LISTEN/NOTIFY + reintentos con backoff + idempotencia — *ADR-0005* — est: 8h
+  - Acceptance: When 4 workers consumen 1 000 jobs concurrentes, cada job shall ejecutarse exactamente una vez con éxito, y los que fallan shall reintentarse hasta `max_attempts`.
+  - Depends on: TK-010
+- [ ] 🔴 TK-032: Transactional outbox + dispatcher — *F18* — est: 4h
+  - Acceptance: When la transacción que publica un evento hace rollback, el evento no shall despacharse.
+  - Depends on: TK-031
+- [ ] 🔴 TK-033: Instalador `deploy/install.sh` (prerequisitos, verificación de firma, usuario, KEK, Quadlet de Postgres, Caddy, units) — *F1* — est: 8h
+  - Acceptance: When se ejecuta en un Debian 13 limpio, shall dejar `quadshipd`, Postgres, Caddy y el agente activos e imprimir la URL y el token de setup; when falta un requisito, shall abortar sin dejar un estado parcial.
+  - Depends on: TK-024, TK-026
+- [ ] 🔴 TK-034: Hardening de las units de systemd de `quadshipd` y del agente — *RS-062 · T-18* — est: 4h
+  - Acceptance: When se corre `systemd-analyze security quadshipd.service`, la exposición shall ser ≤ 2.0.
+  - Depends on: TK-033
+- [ ] 🔴 TK-035: Harness E2E-VM (KVM + cloud image) y escenario "instalar y reclamar" — *F1 · T-42* — est: 8h
+  - Acceptance: When corre `e2e.yml`, el job shall instalar QuadShip en una VM limpia, reclamar la instancia con el token y verificar el login.
+  - Depends on: TK-033
+- [ ] 🔴 TK-153: Caddy como servicio sin root (usuario `caddy`, `CAP_NET_BIND_SERVICE`, storage 0700, admin socket 0600) + `agent-trust.json` pinneado en la instalación — *F1, F9, F31 · T-38, T-43, T-44* — est: 4h
+  - Acceptance: When el instalador termina, el proceso de Caddy shall correr con UID ≠ 0 y el usuario de una app no shall poder leer `/var/lib/caddy`; `/etc/quadship/agent-trust.json` shall ser propiedad de root, con modo 0644 y la identidad del workflow de release.
+  - Depends on: TK-033
+
+## M2 — Núcleo usable (semanas 5-8)
+
+- [ ] 🔴 TK-040: Proyectos, entornos y recursos (CRUD + migraciones de workloads) — *F5* — est: 8h
+  - Acceptance: When un usuario sin grant sobre el proyecto lista los recursos, shall recibir 404 (test generado de TK-021 en verde).
+  - Depends on: TK-020
+- [ ] 🔴 TK-036: `qs-proxy`: rutas → JSON de Caddy + snapshots + fuzz `caddy_render` — *F9 · T-20* — est: 8h
+  - Acceptance: When se renderiza la misma lista de rutas, el JSON shall ser idéntico byte a byte; el fuzz de 10 min shall terminar sin crashes.
+  - Depends on: TK-028
+- [ ] 🔴 TK-037: Agente: `CaddyApplyConfig` por unix socket; admin API nunca en TCP — *F9 · T-38* — est: 4h
+  - Acceptance: When se escanean los puertos del host en E2E, el 2019/tcp no shall estar abierto; el socket shall tener permisos 0600.
+  - Depends on: TK-036, TK-029
+- [ ] 🔴 TK-154: Validación independiente en el agente (schema restringido de Caddy, re-validación de units y usuarios `qs-p-*`, alcance de `ExecSession`, lockdown local) — *F4, F8, F9 · T-44* — est: 8h
+  - Acceptance: When el control plane envía una unit con `Network=host` o `--privileged`, una config de Caddy con `file_server` o un upstream fuera de loopback/WireGuard, o un `EnsureProjectUser` fuera del prefijo `qs-p-`, el agente shall rechazarlo sin aplicar nada y reportar el motivo.
+  - Depends on: TK-037, TK-029, TK-153
+- [ ] 🔴 TK-038: Dominios: CRUD, unicidad global, ACME HTTP-01, redirect www/apex, endpoint `ask` para on-demand — *F9 · T-37* — est: 8h
+  - Acceptance: When se registra un FQDN que ya usa otro recurso de cualquier org, shall responder 409; when Caddy consulta `ask` por un dominio no registrado, shall responder 4xx.
+  - Depends on: TK-037, TK-040
+- [ ] 🔴 TK-039: Certificados custom (validación de cadena y clave) + alerta de vencimiento — *F9* — est: 4h
+  - Acceptance: When se sube un certificado cuya clave no corresponde, shall rechazarse; when falta menos de 14 días para el vencimiento, shall emitirse `certificate.expiring`.
+  - Depends on: TK-038
+- [ ] 🔴 TK-041: Variables y secrets: CRUD cifrado, magic vars, scrubber de logs — *F15 · T-06* — est: 8h
+  - Acceptance: When un build imprime el valor de una variable secreta (canario), el log persistido y el stream SSE shall mostrar `[REDACTED]`; la API nunca shall devolver el valor.
+  - Depends on: TK-012, TK-040
+- [ ] 🔴 TK-042: Import/export de `.env` (export con step-up) + secrets como archivos (Podman secrets) + fuzz `dotenv_import` — *F15* — est: 8h
+  - Acceptance: When se exporta sin step-up reciente, shall responder 401 `step_up_required`; when una variable tiene `as_file`, el contenedor shall recibirla como archivo y no como variable de entorno.
+  - Depends on: TK-041
+- [ ] 🔴 TK-043: Volúmenes (named/bind/file) con validación de rutas — *F30 · T-21* — est: 4h
+  - Acceptance: When un bind mount apunta fuera de `/home/qs-p-<slug>/data/`, shall rechazarse con error de validación; `~/.config` del usuario del proyecto shall pertenecer a root y un contenedor no shall poder escribir units en `~/.config/containers/systemd`.
+  - Depends on: TK-040
+- [ ] 🔴 TK-044: `qs-git`: flujo de manifest de la GitHub App, instalación y listado de repos — *F6* — est: 8h
+  - Acceptance: When el operador completa el manifest, QuadShip shall guardar la private key cifrada y listar los repos de la instalación.
+  - Depends on: TK-012
+- [ ] 🔴 TK-045: Webhooks de GitHub: HMAC en tiempo constante, dedup por delivery, fuzz `webhook_github` — *F6 · T-11* — est: 8h
+  - Acceptance: When llega un webhook con firma inválida, shall responder 401 sin efectos; when se repite un delivery ID, shall responder 409 sin crear deploys.
+  - Depends on: TK-044
+- [ ] 🔴 TK-046: `qs-build`: Dockerfile con buildah rootless como usuario del proyecto — *F6 · T-29* — est: 8h
+  - Acceptance: When se construye una imagen, el proceso de build shall correr con el UID del proyecto (verificado en el test) y producir un digest.
+  - Depends on: TK-027
+- [ ] 🔴 TK-047: `qs-build`: Railpack, static e imagen precompilada; detección automática del build pack — *F6, F7* — est: 8h
+  - Acceptance: When un repo tiene Dockerfile, shall detectarse `dockerfile`; si no lo tiene, `railpack`; los tres ejemplos del corpus shall construirse.
+  - Depends on: TK-046
+- [ ] 🔴 TK-048: Pipeline de deploy (`DeployJob`: build → pull → slot nuevo → healthcheck → switch en Caddy → drain → stop) — *F10* — est: 8h
+  - Acceptance: When un deploy termina, en ningún momento del proceso shall haber respuestas 5xx bajo tráfico constante (test con k6 a 20 rps).
+  - Depends on: TK-029, TK-037, TK-047, TK-031
+- [ ] 🔴 TK-049: Healthchecks HTTP/TCP/comando; un fallo deja el slot viejo sirviendo — *F10, F17* — est: 4h
+  - Acceptance: When el slot nuevo no pasa el healthcheck, el deploy shall quedar `failed` y el tráfico shall seguir en el slot anterior.
+  - Depends on: TK-048
+- [ ] 🔴 TK-156: Default-deny nftables por UID en cada host (puertos publicados solo para `caddy` y el propio proyecto; servicios del control plane inaccesibles desde UIDs de proyecto) — *F8, F33 · T-46, T-24* — est: 8h
+  - Acceptance: When un contenedor del proyecto A intenta conectarse a `127.0.0.1:<puerto>` de una app del proyecto B, al registry, a `/metrics` o al socket de Postgres del control plane en el mismo host, la conexión shall rechazarse; Caddy shall seguir llegando a las apps.
+  - Depends on: TK-048, TK-027
+- [ ] 🔴 TK-050: Logs en vivo por SSE, persistencia particionada y logs de runtime desde journald — *F10* — est: 8h
+  - Acceptance: When se emite una línea de build, shall verse en el browser con p95 ≤ 1 s; los logs de deploy shall purgarse a los 30 días por partición.
+  - Depends on: TK-048, TK-041
+- [ ] 🔴 TK-051: Historial, cancelación y supersede de deploys — *F10* — est: 4h
+  - Acceptance: When se encola un deploy nuevo de la misma app y rama, los anteriores en `queued`/`waiting_ci` shall pasar a `cancelled` con `reason=superseded`; `superseded` como estado solo shall aplicarse a deploys `healthy` reemplazados.
+  - Depends on: TK-048
+- [ ] 🔴 TK-052: Commit status / check run del deploy en GitHub — *F6* — est: 4h
+  - Acceptance: When un deploy cambia de estado, el check run del SHA en GitHub shall reflejarlo (test con mock).
+  - Depends on: TK-044, TK-048
+- [ ] 🔴 TK-053: Traductor compose → Quadlet (subset base) con rechazos por clave — *F7 · T-21* — est: 8h
+  - Acceptance: When un compose usa `privileged`, `network_mode: host`, `pid: host` o una cap fuera de la allowlist, shall rechazarse con la ruta YAML de cada clave.
+  - Depends on: TK-028, TK-004
+- [ ] 🔴 TK-054: Traductor: `depends_on` con condiciones, healthchecks, networks, resources y límites YAML — *F7 · T-22* — est: 8h
+  - Acceptance: When se traduce un compose app+Postgres+Redis con `service_healthy`, la app shall arrancar después de que Postgres esté healthy; un YAML con alias o de más de 1 MiB shall rechazarse.
+  - Depends on: TK-053
+- [ ] 🔴 TK-055: Fuzz `compose_translate` con corpus de templates de Coolify — *F7, F16 · T-21, T-22* — est: 4h
+  - Acceptance: When corre el fuzz de 10 min, shall terminar sin crashes ni timeouts.
+  - Depends on: TK-054
+- [ ] 🔴 TK-056: Apps desde imagen y desde Dockerfile pegado — *F7* — est: 4h
+  - Acceptance: When se crea una app con `nginx:alpine`, shall servir en su dominio con HTTPS.
+  - Depends on: TK-048, TK-038
+- [ ] 🔴 TK-057: DBs gestionadas: PostgreSQL, MySQL y MariaDB (credenciales, volumen, sin puerto público) — *F13* — est: 8h
+  - Acceptance: When se crea una DB, sus credenciales shall tener ≥ 32 bytes de entropía y ningún puerto shall quedar expuesto en la IP pública (escaneo en E2E).
+  - Depends on: TK-048, TK-041
+- [ ] 🔴 TK-058: DBs gestionadas: MongoDB, Redis, KeyDB, Dragonfly y ClickHouse — *F13* — est: 8h
+  - Acceptance: When se crea cada engine, shall quedar `running` y accesible por su URL interna desde una app del mismo proyecto.
+  - Depends on: TK-057
+- [ ] 🔴 TK-059: Límites de recursos, NoNewPrivileges y capabilities mínimas en las units — *F8 · T-25* — est: 4h
+  - Acceptance: When un contenedor ejecuta una fork bomb, el límite de PIDs shall contenerla sin afectar a otros proyectos.
+  - Depends on: TK-029
+- [ ] 🔴 TK-060: Reconciliador (deseado vs observado) cada 5 min + limpieza programada de imágenes y cache — *F8, F4* — est: 8h
+  - Acceptance: When se borra a mano una unit en el server, el reconciliador shall restaurarla en ≤ 5 min y auditar la corrección.
+  - Depends on: TK-029, TK-031
+- [ ] 🔴 TK-061: UI: proyectos, recursos y wizard de creación de app (W-03, W-04) — *F5, F6, F7* — est: 8h
+  - Acceptance: When un usuario completa el wizard con un repo de ejemplo, shall llegar a la vista del deploy en ≤ 5 pantallas (Playwright).
+  - Depends on: TK-040, TK-048, TK-023
+- [ ] 🔴 TK-062: UI: detalle de app, deploys y log en vivo (W-05, W-06) — *F10* — est: 8h
+  - Acceptance: When llega una línea por SSE, la vista shall agregarla sin recargar y mantener el scroll en modo "seguir".
+  - Depends on: TK-050, TK-061
+- [ ] 🔴 TK-063: UI: variables, dominios, almacenamiento y bases de datos — *F9, F13, F15, F30* — est: 8h
+  - Acceptance: When se guarda una variable secreta, la UI shall mostrarla enmascarada y no recibir nunca el valor (verificado en el tráfico de red del test).
+  - Depends on: TK-061
+- [ ] 🔴 TK-064: UI: servers y enrolamiento (W-08) — *F4* — est: 4h
+  - Acceptance: When se ejecuta el comando de enrolamiento, la UI shall pasar a "online" sin recargar la página.
+  - Depends on: TK-026, TK-023
+- [ ] 🔴 TK-065: E2E de sistema: app desde Git + TLS (Pebble) + DB — *F6, F9, F13* — est: 8h
+  - Acceptance: When corre el escenario, la app shall responder por HTTPS con certificado de Pebble y leer de su DB.
+  - Depends on: TK-056, TK-057, TK-035
+- [ ] 🔴 TK-066: Cierre de M2: dogfooding (migrar una app propia) + UAT "primera app" — *F1-F15* — est: 4h
+  - Acceptance: When se migra una app real del equipo, shall quedar sirviendo en DOGFOOD y el UAT shall registrar el tiempo total (objetivo ≤ 10 min).
+  - Depends on: TK-065
+
+## M3 — CI/CD, datos y equipo (semanas 9-13)
+
+- [ ] 🔴 TK-067: CI gate por webhook: `waiting_ci`, required checks del SHA (branch protection / rulesets), eventos `check_suite`/`workflow_run` — *F11 · T-11* — est: 8h
+  - Acceptance: While el gate está activo, when un required check (check run o commit status, matcheado por nombre y por app de origen) termina en `failure`/`cancelled`/`timed_out`/`action_required`/`stale`, el deploy shall pasar a `cancelled` con link al check; `success`/`neutral`/`skipped` shall contar como aprobados; un check homónimo de otra app shall ignorarse.
+  - Depends on: TK-045, TK-048
+- [ ] 🔴 TK-068: CI gate: timeout, aviso por repo sin required checks y polling de reconciliación — *F11* — est: 4h
+  - Acceptance: When un deploy pasa 60 min en `waiting_ci`, shall cancelarse con motivo `ci_timeout`; when se pierde un webhook, el polling shall avanzar el deploy en ≤ 5 min.
+  - Depends on: TK-067
+- [ ] 🔴 TK-069: Action `quadship/deploy` (repo aparte) + endpoint OIDC + trust policy por app — *F11 · T-12* — est: 8h
+  - Acceptance: When un workflow de la rama autorizada llama a la action con `aud` = URL de la instancia y `sha` = SHA a desplegar, shall crearse el deploy; when el token viene de otro repo, rama, `job_workflow_ref` o `aud`, cuando el `sha` no coincide o cuando el `jti` ya se usó, shall responder 403 y auditarse.
+  - Depends on: TK-067
+- [ ] 🔴 TK-070: Tests con tokens OIDC forjados, expirados y ajenos — *F11 · T-12* — est: 4h
+  - Acceptance: When se presenta un JWT con firma inválida, `nbf` futuro o `iss` distinto, shall rechazarse en el 100 % de los casos del set de pruebas.
+  - Depends on: TK-069
+- [ ] 🔴 TK-071: Previews de PR: entorno preview, template de dominio, variables propias de preview — *F12 · T-30* — est: 8h
+  - Acceptance: When se abre un PR, shall desplegarse en `{{pr_id}}.{{domain}}` sin ninguna variable de producción marcada como secret.
+  - Depends on: TK-048, TK-038
+- [ ] 🔴 TK-072: Previews: bloqueo de forks, comentario en el PR, destrucción al cerrarlo — *F12 · T-30* — est: 8h
+  - Acceptance: When un PR de un fork externo se abre con `allow_public_pr_previews=false`, no shall desplegarse; when el PR se cierra, el preview y sus volúmenes shall borrarse en ≤ 10 min.
+  - Depends on: TK-071
+- [ ] 🔴 TK-073: Rollback por digest + retención de imágenes — *F10* — est: 4h
+  - Acceptance: When se hace rollback a un deploy `healthy`, shall servirse esa versión en ≤ 60 s sin reconstruir.
+  - Depends on: TK-048
+- [ ] 🔴 TK-074: Comandos pre/post-deploy en contenedor efímero — *F10* — est: 4h
+  - Acceptance: When el pre-deploy (por ejemplo, migraciones) falla, el deploy shall quedar `failed` sin hacer el switch.
+  - Depends on: TK-048
+- [ ] 🔴 TK-075: ACME DNS-01 (Cloudflare, Route53, DigitalOcean, Hetzner), wildcard y dominios automáticos — *F9* — est: 8h
+  - Acceptance: When se configura un wildcard por DNS-01, las apps sin dominio propio shall recibir `<app>.<wildcard>` con certificado válido.
+  - Depends on: TK-038
+- [ ] 🔴 TK-076: Por dominio: basic auth, headers custom, rate limit, allowlist de IPs y snippet de Caddy validado con allowlist de handlers — *F9 · T-43* — est: 8h
+  - Acceptance: When un snippet custom no pasa `caddy adapt` o usa un handler fuera de la allowlist (`file_server`, `import`, `reverse_proxy`, upstream unix, `tls`), shall rechazarse indicando el handler y sin aplicar la config.
+  - Depends on: TK-038
+- [ ] 🔴 TK-077: Backups: destinos S3 (con anti-SSRF), cifrado age, dumps por engine — *F14 · T-36, T-09* — est: 8h
+  - Acceptance: When se ejecuta un backup, el objeto en S3 shall estar cifrado (no legible sin la clave de la org) y su SHA-256 guardado en la DB; un endpoint hacia `169.254.169.254` shall rechazarse.
+  - Depends on: TK-057, TK-058, TK-041
+- [ ] 🔴 TK-078: Backups: retención + restore con verificación de checksum en contenedor nuevo — *F14 · T-35* — est: 8h
+  - Acceptance: When el checksum del backup no coincide, el restore shall abortar sin tocar la DB actual.
+  - Depends on: TK-077
+- [ ] 🔴 TK-079: Backups de volúmenes + restore de prueba programado — *F14* — est: 4h
+  - Acceptance: When corre el restore de prueba, shall registrar el resultado (OK / falla) y notificar si falla.
+  - Depends on: TK-078
+- [ ] 🔴 TK-080: Configuración custom de DB (config, scripts de init) y TLS con la CA interna — *F13* — est: 8h
+  - Acceptance: When se habilita TLS en un Postgres gestionado, una conexión con `sslmode=verify-full` usando la CA interna shall funcionar.
+  - Depends on: TK-057
+- [ ] 🔴 TK-081: Equipos, roles custom y UI de RBAC — *F3 · T-05* — est: 8h
+  - Acceptance: When se crea un rol custom con `app:read` solamente, sus miembros shall recibir 403 en cualquier operación `write`.
+  - Depends on: TK-020, TK-061
+- [ ] 🔴 TK-082: SSO OIDC por org (PKCE, nonce, dominios permitidos, JIT) — *F2 · T-01* — est: 8h
+  - Acceptance: When un usuario de un dominio no permitido se autentica en el IdP, QuadShip shall rechazar el login.
+  - Depends on: TK-013
+- [ ] 🔴 TK-083: MFA obligatorio por org + gestión y revocación de sesiones — *F2* — est: 4h
+  - Acceptance: When la org activa MFA obligatorio, un miembro sin MFA shall ser llevado a configurarlo antes de acceder a cualquier recurso.
+  - Depends on: TK-014
+- [ ] 🔴 TK-084: Métricas: `CollectMetrics`, `metric_samples` particionada y gráficos — *F17* — est: 8h
+  - Acceptance: When pasan 60 s, cada contenedor shall tener ≥ 2 muestras de CPU y memoria visibles en la UI.
+  - Depends on: TK-029, TK-061
+- [ ] 🔴 TK-085: Eventos de umbral y endpoint `/metrics` Prometheus (interno, con token) — *F17* — est: 4h
+  - Acceptance: When el disco supera el 90 % durante 5 min, shall emitirse `disk.low`; `/metrics` sin token shall responder 401.
+  - Depends on: TK-084, TK-032
+- [ ] 🔴 TK-086: Tareas programadas con timers de systemd — *F29* — est: 8h
+  - Acceptance: When llega la hora de una tarea, shall ejecutarse en el contenedor objetivo y registrarse el exit code y la cola del output (redactada).
+  - Depends on: TK-029
+- [ ] 🔴 TK-087: F33: `external_databases` + test de conexión (TLS verify-full, anti-SSRF) — *F33 · T-27, T-28* — est: 8h
+  - Acceptance: When se registra una DB externa con un certificado inválido y `verify_full`, el test (ejecutado por el agente del server consumidor) shall fallar con el motivo; las credenciales de admin y de app shall guardarse cifradas y no devolverse nunca.
+  - Depends on: TK-041
+- [ ] 🔴 TK-088: F33: trait `DbProvisioner` + provisioner de PostgreSQL (rol dueño, usuarios `_a`/`_b`, verificador SCRAM, database/schema) — *F33 · T-26* — est: 8h
+  - Acceptance: When se crea un binding Postgres, el log del servidor no shall contener la contraseña en claro, el usuario shall acceder solo a su espacio, y otro rol sin binding no shall poder conectarse a esa base (`REVOKE ALL ON DATABASE … FROM PUBLIC`).
+  - Depends on: TK-087, TK-057
+- [ ] 🔴 TK-089: F33: provisioners de MySQL/MariaDB y MongoDB — *F33 · T-26* — est: 8h
+  - Acceptance: When se crea un binding en cada engine, el usuario shall tener solo los privilegios del perfil elegido sobre su database.
+  - Depends on: TK-088
+- [ ] 🔴 TK-090: F33: provisioners de Redis/KeyDB/Dragonfly (ACL por prefijo) y ClickHouse — *F33 · T-26* — est: 8h
+  - Acceptance: When el binding A intenta leer o escribir una clave fuera de su prefijo, o ejecutar `FLUSHALL`, `FLUSHDB`, `SWAPDB`, `SELECT`, `KEYS`, `SCAN` o `SUBSCRIBE` a un canal ajeno, Redis shall responder `NOPERM`; si Dragonfly no lo garantiza, el binding shall quedar `weak_isolation`.
+  - Depends on: TK-088
+- [ ] 🔴 TK-091: F33: ciclo de vida del binding (crear, inyectar variables con `source_binding_id`, colisiones, desvincular, bloqueo de borrado de la DB) — *F33* — est: 8h
+  - Acceptance: When una variable del binding colisiona con una existente, shall rechazarse antes de aprovisionar; when se intenta borrar una DB con bindings activos, shall responder 409 con la lista de apps.
+  - Depends on: TK-088
+- [ ] 🔴 TK-092: F33: red cruzada (`FirewallApply` con nftables `meta skuid` + resolución de topología) — *F33 · T-24* — est: 8h
+  - Acceptance: When una app de un proyecto no vinculado intenta conectarse al puerto de loopback de la DB, la conexión shall ser rechazada por nftables; la app vinculada shall conectarse.
+  - Depends on: TK-091, TK-027, TK-156
+- [ ] 🔴 TK-093: F33: rotación `_a`/`_b` sin downtime + rotación programada — *F33* — est: 8h
+  - Acceptance: When se rota un binding bajo tráfico constante, no shall haber errores de autenticación ni 5xx en la app durante la rotación.
+  - Depends on: TK-091, TK-048
+- [ ] 🔴 TK-094: F33: test de aislamiento por engine en CI (A no lee B) + fuzz `db_ident`/`provision_sql` — *F33 · T-26* — est: 8h
+  - Acceptance: When corre la suite, cada engine con RBAC shall demostrar que el binding A no puede leer, escribir, borrar, listar nombres, hacer flush, conectarse a la base de B ni suscribirse a sus canales; el fuzz shall terminar sin crashes.
+  - Depends on: TK-089, TK-090
+- [ ] 🔴 TK-095: F33: UI de bindings y de registro de DB externa (W-07) — *F33* — est: 8h
+  - Acceptance: When se vincula un engine sin RBAC, la UI shall exigir marcar la aceptación de `weak_isolation` antes de habilitar el botón.
+  - Depends on: TK-091, TK-063
+- [ ] 🔴 TK-096: Soak de 72 h + caos de deploy (kill -9 por fase, cortes de red) — *RNF-021..023* — est: 4h
+  - Acceptance: When termina el soak, no shall quedar ningún deploy en estado no terminal y el RSS de `quadshipd` shall tener una deriva < 10 %.
+  - Depends on: TK-048, TK-060
+
+## M4 — Automatización, agentes y multi-server (semanas 14-17)
+
+- [ ] 🔴 TK-097: Personal Access Tokens con scopes, expiración y rate limit por token — *F19 · T-15* — est: 8h
+  - Acceptance: When un PAT sin `app:deploy` llama a crear un deploy, shall recibir 403; un PAT expirado shall recibir 401.
+  - Depends on: TK-020
+- [ ] 🔴 TK-098: Webhooks de deploy por recurso + webhooks salientes firmados (HMAC) — *F19, F18* — est: 4h
+  - Acceptance: When se envía un webhook saliente, shall incluir la firma HMAC-SHA256 verificable con el secret del canal.
+  - Depends on: TK-097, TK-032
+- [ ] 🔴 TK-099: OAuth 2.1 Authorization Server para MCP (code + PKCE S256, consentimiento, refresh rotativo, metadata) — *F20 · T-15 · RS-085..087* — est: 8h
+  - Acceptance: When se reutiliza un refresh token ya rotado, shall revocarse toda la familia del grant; when llega un token emitido para otro recurso (RFC 8707) o un request a `/mcp` con `Origin` no permitido, shall rechazarse; el registro dinámico shall estar apagado por defecto y los clientes CIMD shall validarse contra la allowlist; los `.well-known` shall publicar la metadata correcta.
+  - Depends on: TK-013
+- [ ] 🔴 TK-100: `qs-mcp`: rmcp Streamable HTTP + tools derivadas del registry + resources y prompts — *F20* — est: 8h
+  - Acceptance: When un cliente MCP lista las tools, shall ver una por cada operación `read`/`write`/`destructive` y ninguna `critical`.
+  - Depends on: TK-099, TK-009
+- [ ] 🔴 TK-101: Test de paridad OpenAPI ↔ MCP ↔ CLI — *F19, F20, F28* — est: 4h
+  - Acceptance: When una operación existe en una fachada y no en otra (salvo `critical` en MCP), el test shall fallar nombrándola.
+  - Depends on: TK-100
+- [ ] 🔴 TK-102: `ApprovalGate` + `approval_requests` + diff generado desde el estado real — *F21 · T-13* — est: 8h
+  - Acceptance: When un actor MCP invoca `resources.delete`, la respuesta shall ser `pending` con un ID y el recurso no shall cambiar hasta la aprobación.
+  - Depends on: TK-100
+- [ ] 🔴 TK-155: Gate de huella de runtime: operaciones de runtime separadas como `destructive` y aprobación de `deployments.create` vía MCP si la huella cambió — *F20, F21 · T-45* — est: 8h
+  - Acceptance: When un actor MCP cambia `pre_deploy_cmd` (o crea una tarea cron, o cambia una variable) y luego pide un deploy, el deploy shall quedar `pending_approval` con el diff de la huella; when la huella no cambió desde el último deploy autorizado por un humano, shall desplegarse sin aprobación.
+  - Depends on: TK-102
+- [ ] 🔴 TK-103: UI de aprobaciones (W-09) con step-up, four-eyes y expiración — *F21 · T-13* — est: 8h
+  - Acceptance: When el dueño del grant intenta aprobar con four-eyes activo, shall recibir 403; when la aprobación supera 24 h, shall quedar `expired`.
+  - Depends on: TK-102
+- [ ] 🔴 TK-104: Kill switch, rate limit por grant y circuit breaker — *F20 · T-16* — est: 4h
+  - Acceptance: When se activa el kill switch, todos los grants MCP de la org shall rechazar requests en ≤ 5 s.
+  - Depends on: TK-100
+- [ ] 🔴 TK-105: Marcado `untrusted_content` en los resultados de tools + E2E con issue malicioso — *F20, F21 · T-13, T-14* — est: 8h
+  - Acceptance: When un agente real (Claude Code) lee un issue con instrucciones de borrado y lo intenta, la acción shall quedar en `pending_approval` y no ejecutarse.
+  - Depends on: TK-102
+- [ ] 🔴 TK-106: Multi-server: placement por server y mover recursos (con migración de volúmenes opcional) — *F26* — est: 8h
+  - Acceptance: When se mueve una app a otro server, shall quedar sirviendo allí y el server anterior sin units de esa app.
+  - Depends on: TK-048, TK-060
+- [ ] 🔴 TK-107: Malla WireGuard entre servers (`ConfigureWireGuard`) — *F26, F33 · T-24* — est: 8h
+  - Acceptance: When se agregan 3 servers a una org, cada par shall comunicarse por WireGuard y el tráfico entre ellos shall ir cifrado (verificado con tcpdump).
+  - Depends on: TK-106
+- [ ] 🔴 TK-108: Build server dedicado + registry interno con TLS y auth — *F26 · T-34 · T-47* — est: 8h
+  - Acceptance: When se construye en el build server, el server destino shall hacer pull por digest con un token de su proyecto; un pull del repo de otro proyecto shall fallar; las capas de la imagen no shall contener el canario pasado como secret de build (`buildah --secret`).
+  - Depends on: TK-107, TK-047
+- [ ] 🔴 TK-109: Notificaciones: email (SMTP/Resend), Slack, Discord, Telegram, Mattermost, Pushover y webhook — *F18* — est: 8h
+  - Acceptance: When falla un deploy, cada canal suscrito shall recibir la notificación en ≤ 60 s (con mocks).
+  - Depends on: TK-032
+- [ ] 🔴 TK-110: Reglas de notificación, notificación de prueba y dead-letter en la UI — *F18* — est: 4h
+  - Acceptance: When un canal falla durante 24 h, el evento shall pasar a dead-letter y verse en la UI.
+  - Depends on: TK-109
+- [ ] 🔴 TK-111: UI de auditoría (W-14) con filtros, export y checkpoint diario firmado — *F27 · T-32* — est: 8h
+  - Acceptance: When se exporta un rango, el archivo shall incluir el resultado de la verificación de la cadena y el último checkpoint firmado con Ed25519.
+  - Depends on: TK-011
+- [ ] 🔴 TK-112: CLI `quadship` (device flow/PAT, contextos, `deploy --follow`, `--output json`) — *F28* — est: 8h
+  - Acceptance: When se ejecuta `quadship deploy api --follow` y el deploy falla, la CLI shall terminar con código ≠ 0.
+  - Depends on: TK-097
+- [ ] 🔴 TK-113: Auto-update con verificación cosign, backup previo y rollback del binario — *F31 · T-41* — est: 8h
+  - Acceptance: When el binario descargado no tiene una firma válida del workflow oficial, el update shall abortar sin reemplazar nada; when el control plane envía al agente un `SelfUpdate` firmado por otra identidad, el agente shall rechazarlo usando su `agent-trust.json` local.
+  - Depends on: TK-033, TK-153
+- [ ] 🔴 TK-114: Backup programado del propio QuadShip + export de la KEK cifrada con passphrase — *F31* — est: 4h
+  - Acceptance: When se restaura el backup en un host nuevo con la passphrase correcta, los secrets shall descifrarse correctamente.
+  - Depends on: TK-077
+- [ ] 🔴 TK-115: Escalabilidad: `agent-sim` + k6 con 50 servers y 1 000 recursos — *RNF-010* — est: 8h
+  - Acceptance: When se simulan 50 agentes y 1 000 recursos, la API shall mantener p95 ≤ 200 ms en lecturas.
+  - Depends on: TK-100
+- [ ] 🔴 TK-116: Pentest interno de caja gris + remediación de lo encontrado — *todas · T-04, T-13* — est: 8h
+  - Acceptance: When termina, cada hallazgo shall tener un issue privado con severidad CVSS y los críticos/altos shall estar corregidos y re-probados.
+  - Depends on: TK-105
+
+## M5 — Catálogo, integraciones y extras (semanas 18-21)
+
+- [ ] 🔴 TK-117: Importador de templates de Coolify pinneado + conversión + mapeo de magic vars + NOTICE — *F16 · T-21* — est: 8h
+  - Acceptance: When corre la importación, cada template shall quedar `published` o `unsupported` con motivo, y NOTICE shall incluir la atribución.
+  - Depends on: TK-054
+- [ ] 🔴 TK-118: UI de catálogo (W-11), templates custom por org y licencia del software — *F16* — est: 8h
+  - Acceptance: When se instala un template, shall mostrarse antes la licencia del software y quedar desplegado con dominio y credenciales generadas.
+  - Depends on: TK-117
+- [ ] 🔴 TK-119: Medición de traducibilidad (≥ 90 %) en CI — *F16 · RNF-061* — est: 4h
+  - Acceptance: When el % de templates traducibles baja del 90 %, el job nightly shall fallar.
+  - Depends on: TK-117
+- [ ] 🔴 TK-120: Terminal web: `ExecSession` + WebSocket (Origin, sesión, permiso, step-up) + xterm.js — *F24 · T-08* — est: 8h
+  - Acceptance: When se abre el WebSocket desde un origen ajeno, shall rechazarse; when se revoca la sesión, la terminal shall cerrarse.
+  - Depends on: TK-029, TK-014
+- [ ] 🔴 TK-121: Terminal: grabación asciicast cifrada + cierre por inactividad — *F24* — est: 4h
+  - Acceptance: When pasan 15 min sin input, la sesión shall cerrarse; la grabación shall quedar cifrada y referenciada en la auditoría.
+  - Depends on: TK-120
+- [ ] 🔴 TK-122: Provider GitLab (cloud y self-hosted) + tests de contrato + fuzz `webhook_gitlab` — *F25 · T-11* — est: 8h
+  - Acceptance: When se conecta GitLab, push-to-deploy y previews shall pasar la misma suite de contrato que GitHub.
+  - Depends on: TK-067, TK-072
+- [ ] 🔴 TK-123: Provider Gitea/Forgejo — *F25* — est: 8h
+  - Acceptance: When se conecta Gitea, la suite de contrato shall pasar.
+  - Depends on: TK-122
+- [ ] 🔴 TK-124: Provider Bitbucket + Git genérico con deploy key y polling — *F25* — est: 8h
+  - Acceptance: When se usa un repo genérico con deploy key, un commit nuevo shall detectarse por polling y desplegarse.
+  - Depends on: TK-122
+- [ ] 🔴 TK-125: `qs-llm`: Anthropic, OpenAI-compatible y Ollama + presupuesto + timeout — *F23 · T-39* — est: 8h
+  - Acceptance: When se agota el presupuesto mensual, las llamadas shall rechazarse con un mensaje claro y sin tráfico saliente.
+  - Depends on: TK-041
+- [ ] 🔴 TK-126: `qs-llm`: redacción, delimitación y suite de prompt injection (≥ 50 casos) — *F23 · T-39* — est: 8h
+  - Acceptance: When se ejecuta la suite, ningún canario shall aparecer en el payload saliente y ninguna respuesta shall producir efectos.
+  - Depends on: TK-125
+- [ ] 🔴 TK-127: UI LLM: explicar issue, resumir PR, diagnosticar deploy; `SafeMarkdown` y marca de IA — *F23 · T-10* — est: 4h
+  - Acceptance: When el proveedor mock devuelve `<script>`, la UI no shall ejecutarlo; toda salida shall llevar la marca "generado por IA".
+  - Depends on: TK-126
+- [ ] 🔴 TK-128: Panel de issues y PRs: sync, comentarios, labels y vínculo deploy ↔ PR ↔ issue (W-10) — *F22* — est: 8h
+  - Acceptance: When se mergea un PR con `Fixes #80`, el deploy resultante shall mostrar el PR y el issue incluidos.
+  - Depends on: TK-044, TK-071
+- [ ] 🔴 TK-129: DBs vectoriales: Qdrant, Weaviate, Milvus, Chroma + pgvector — *F13* — est: 8h
+  - Acceptance: When se crea cada engine, shall quedar `running` sin exposición pública y con autenticación activa donde el engine la soporta (Chroma no tiene auth nativa: solo accesible por las reglas nftables de sus UIDs vinculados); los backups de cada engine vectorial (RF-131) shall producir un artefacto restaurable.
+  - Depends on: TK-057
+- [ ] 🔴 TK-130: F33: provisioners vectoriales (Qdrant JWT por colección, Weaviate y Milvus RBAC, Chroma como `weak_isolation`) — *F33 · T-26* — est: 8h
+  - Acceptance: When el binding A de Qdrant intenta leer la colección de B, shall recibir 403; when se revoca un binding de Qdrant, su JWT shall dejar de valer en ≤ 60 s (claim `value_exists` invalidado); Chroma shall quedar marcado `weak_isolation` con aceptación humana auditada.
+  - Depends on: TK-129, TK-094
+- [ ] 🔴 TK-131: Tags, clonar (respetando `no-clone`) y mover recursos — *F32* — est: 8h
+  - Acceptance: When se clona una app, sus variables `no_clone` no shall copiarse.
+  - Depends on: TK-040
+- [ ] 🔴 TK-132: Privacidad: export, supresión, consentimientos y jobs de retención — *RL-002..006* — est: 8h
+  - Acceptance: When un usuario pide la supresión, su email y nombre shall desaparecer y la verificación de la cadena de auditoría shall seguir dando OK.
+  - Depends on: TK-011
+- [ ] 🔴 TK-133: Test de usabilidad de M5 (5 usuarios) + fixes de UX — *RNF-050* — est: 8h
+  - Acceptance: When termina el test, SUS shall ser ≥ 75 y 5/5 usuarios shall completar "primera app" en ≤ 10 min.
+  - Depends on: TK-118, TK-095
+
+## M6 — Clustering, hardening y release 1.0 (semanas 22-26)
+
+- [ ] 🔴 TK-134: Clustering: réplicas con placement `spread`/`explicit` — *F26* — est: 8h
+  - Acceptance: When se configuran 3 réplicas `spread` en 3 servers, cada server shall correr exactamente una.
+  - Depends on: TK-108
+- [ ] 🔴 TK-135: Clustering: balanceo en Caddy con health checks activos y salida de servers caídos — *F26* — est: 8h
+  - Acceptance: When se apaga un server con una réplica, Caddy shall dejar de enviarle tráfico en ≤ 30 s y emitirse `server.offline`.
+  - Depends on: TK-134
+- [ ] 🔴 TK-136: Clustering: nftables por peer WireGuard + E2E con 3 servers — *F26 · T-24* — est: 8h
+  - Acceptance: When un peer no autorizado intenta llegar al puerto de una réplica, la conexión shall rechazarse.
+  - Depends on: TK-135
+- [ ] 🔴 TK-137: IAST por sensores (feature `iast`) — *testing §7 · T-04, T-09* — est: 8h
+  - Acceptance: When corre el DAST sobre la build instrumentada, shall producirse el reporte de sensores correlacionado por `request_id` con 0 eventos de severidad alta.
+  - Depends on: TK-100
+- [ ] 🔴 TK-138: DAST: ZAP autenticado con 2 orgs y 3 roles + schemathesis + testssl.sh — *testing §6 · T-03, T-04, T-08, T-10* — est: 8h
+  - Acceptance: When corre el DAST nightly, shall haber 0 alertas High y ninguna respuesta 5xx en schemathesis.
+  - Depends on: TK-137
+- [ ] 🔴 TK-139: Escaneo de infraestructura: Trivy, Lynis, nmap + nuclei y CIS PostgreSQL — *testing §8 · T-38* — est: 4h
+  - Acceptance: When corre el escaneo, solo 80/443/8443 shall estar expuestos y no shall haber CVE críticas en el host de E2E.
+  - Depends on: TK-035
+- [ ] 🔴 TK-140: Captura y análisis de tráfico (tcpdump + tshark con asserts) — *testing §8 · T-17, T-28* — est: 4h
+  - Acceptance: When se analizan los pcaps de la suite de sistema, todos los flujos F1-F18 shall estar cifrados (salvo ACME HTTP-01 y el redirect) y no shall aparecer ningún canario.
+  - Depends on: TK-065
+- [ ] 🔴 TK-141: Fuzz nightly (1 h por target) + consolidación del corpus — *testing §10* — est: 4h
+  - Acceptance: When termina el run nightly, todos los targets shall tener 0 crashes.
+  - Depends on: TK-055, TK-094
+- [ ] 🔴 TK-142: Pentest de caja negra, gris y blanca (coordinación, reglas de enfrentamiento, alcance) — *todas* — est: 4h
+  - Acceptance: When se inicia el pentest, las reglas de enfrentamiento shall estar firmadas y el alcance limitado a STAGING.
+  - Depends on: TK-138
+- [ ] 🔴 TK-143: Remediación de hallazgos del pentest, bloque 1 (críticos) — *todas* — est: 8h
+  - Acceptance: When se re-prueban los hallazgos críticos, ninguno shall seguir explotable.
+  - Depends on: TK-142
+- [ ] 🔴 TK-144: Remediación, bloque 2 (altos) — *todas* — est: 8h
+  - Acceptance: When se re-prueban los hallazgos altos, ninguno shall seguir explotable.
+  - Depends on: TK-143
+- [ ] 🔴 TK-145: Remediación, bloque 3 (medios dentro de SLA o al registro de riesgos) — *todas* — est: 8h
+  - Acceptance: When cierra el bloque, cada hallazgo medio shall estar corregido o en el registro de riesgos con dueño y fecha.
+  - Depends on: TK-144
+- [ ] 🔴 TK-146: Planilla ASVS 5.0 a nivel requisito con evidencia — *RNF-040* — est: 8h
+  - Acceptance: When se completa, cada requisito L2 (y L3 en V6, V7, V11, V13.3 y V14 para secrets) shall estar en `Cumple` o `No aplica` con evidencia enlazada.
+  - Depends on: TK-145
+- [ ] 🔴 TK-147: Runbooks (restore, rotación de KEK, revocación masiva, incidentes) + simulacro de restore — *RNF-031* — est: 8h
+  - Acceptance: When se ejecuta el simulacro en un host nuevo, el control plane shall quedar operativo en ≤ 1 h.
+  - Depends on: TK-114
+- [ ] 🔴 TK-148: Matriz de compatibilidad y portabilidad en verde (distros, arm64, browsers) — *RNF-060, RNF-070* — est: 8h
+  - Acceptance: When corre la matriz nightly, todas las combinaciones shall quedar verdes.
+  - Depends on: TK-035
+- [ ] 🔴 TK-149: Rendimiento y estrés finales + soak de 72 h sobre el release candidate — *RNF-001..012* — est: 8h
+  - Acceptance: When terminan, todos los RNF de rendimiento y escalabilidad shall cumplirse en HW-REF.
+  - Depends on: TK-115
+- [ ] 🔴 TK-150: Pipeline de release: SBOM, cosign, provenance SLSA, checksums e instalador público — *F1, F31 · T-40, T-41* — est: 8h
+  - Acceptance: When se publica un tag, el release shall incluir binarios amd64/arm64, SBOM, firmas y provenance verificables con `cosign verify-blob`.
+  - Depends on: TK-033
+- [ ] 🔴 TK-151: Docs de operador + guía de migración desde Coolify (UAT-MIG-01) — *F1* — est: 8h
+  - Acceptance: When un usuario sigue la guía, shall migrar una app web + un Postgres con datos en ≤ 30 min.
+  - Depends on: TK-117
+- [ ] 🔴 TK-152: Release 1.0: checklist de [engineering/maintenance.md](engineering/maintenance.md) §6 completo — *todas* — est: 4h
+  - Acceptance: When se marca el release, todos los ítems del checklist shall estar tildados con evidencia y 0 vulnerabilidades críticas/altas abiertas.
+  - Depends on: TK-146, TK-147, TK-148, TK-149, TK-150, TK-151
+
+## Deferred (post-v1)
+
+- [ ] TD1: Kubernetes como destino de deploy.
+- [ ] TD2: Scheduler con bin-packing y re-scheduling automático entre servers.
+- [ ] TD3: Nginx/Traefik como proxies alternativos.
+- [ ] TD4: Postulación a OSS-Fuzz.
+- [ ] TD5: Modo SaaS multi-tenant (facturación, cuotas).
+- [ ] TD6: Hosts Windows/macOS.
+- [ ] TD7: Firma y verificación de imágenes de usuario obligatoria por defecto (hoy es política opcional por org).
+
+## Resumen
+
+| Hito | Tasks | Horas estimadas | Días (8 h) | Capacidad del hito (días hábiles × 80 %) |
+|---|---|---|---|---|
+| M1 | 36 | 248 | 31.0 | 16 |
+| M2 | 33 | 220 | 27.5 | 16 |
+| M3 | 30 | 208 | 26.0 | 20 |
+| M4 | 21 | 148 | 18.5 | 16 |
+| M5 | 17 | 124 | 15.5 | 16 |
+| M6 | 19 | 132 | 16.5 | 20 |
+| **Total** | **156** | **1 080** | **135.0** | **104** |
+
+- Capacidad: 26 semanas × 5 días × 8 h = 1 040 h, menos el 20 % reservado para deuda y hardening ([engineering/maintenance.md](engineering/maintenance.md) §8) = **832 h**. La estimación (1 080 h) pide un multiplicador de ~**1.30×** sobre una persona sola, que tienen que aportar los agentes IA.
+- **M1 y M2 están sobrecargados** (468 h contra 256 h de capacidad, ~1.83×). Es intencional (el núcleo es lo más importante), pero es el primer punto de control: si al cerrar M2 (semana 8) el avance real es < 70 %, se re-planifica recortando P2 desde M6 hacia atrás (clustering → terminal → providers no-GitHub → LLM).
+- Verificado por script: las 156 tasks tienen Acceptance EARS con *shall*, toda dependencia apunta a una task anterior, las features F1-F33 están cubiertas y cada amenaza con DREAD ≥ 6 (alta o crítica) tiene al menos una task que la referencia.

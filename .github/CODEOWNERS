@@ -1,0 +1,12 @@
+# Default owner for everything in the repository.
+*                         @MiguelBonilla-sys
+
+# Security-sensitive areas require an explicit review from the owners.
+/crates/qs-auth/          @MiguelBonilla-sys
+/crates/qs-secrets/       @MiguelBonilla-sys
+/crates/qs-agent/         @MiguelBonilla-sys
+/crates/qs-engine/        @MiguelBonilla-sys
+/crates/qs-mcp/           @MiguelBonilla-sys
+/.github/                 @MiguelBonilla-sys
+/deploy/                  @MiguelBonilla-sys
+/docs/security/           @MiguelBonilla-sys

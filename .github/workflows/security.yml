@@ -1,0 +1,202 @@
+# Seguridad: SCA, SAST, secretos, IaC y lint de workflows. Corre en PRs, en main y nightly.
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cargo-deny:
+    name: SCA - cargo-deny (advisories, licenses, bans, sources)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read # leer el repo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+        with:
+          command: check advisories licenses bans sources
+
+  osv:
+    name: SCA - OSV-Scanner (Cargo.lock, pnpm-lock.yaml)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read # leer el repo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google/osv-scanner-action/osv-scanner-action@a345acffa64b0eaede81a3d9aae6141214d9c8fc # v2.6.0
+        with:
+          scan-args: |-
+            --recursive
+            ./
+
+  codeql:
+    name: SAST - CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read # leer el repo
+      security-events: write # subir SARIF a Code Scanning
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [rust, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+        with:
+          category: /language:${{ matrix.language }}
+
+  semgrep:
+    name: SAST - Semgrep (OWASP + reglas propias)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read # leer el repo
+      security-events: write # subir SARIF a Code Scanning
+    container:
+      image: docker.io/semgrep/semgrep:1.179.0@sha256:93963d9295a366f59e4850127b1550400ee7b388f04fe144e4a1f6325d96e01b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan
+        run: |
+          semgrep scan --metrics=off \
+            --config p/owasp-top-ten --config p/rust --config p/typescript --config p/secrets \
+            --config .semgrep/ \
+            --sarif --output semgrep.sarif --error
+      - if: always()
+        uses: github/codeql-action/upload-sarif@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+  gitleaks:
+    name: Secret scanning - gitleaks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read # leer el repo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks 8.30.1 (verified checksum; the action needs a license in orgs)
+        run: |
+          curl -fsSLo /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+      - name: Scan full history
+        run: /tmp/gitleaks git --redact --exit-code 1 .
+
+  workflows:
+    name: Workflow lint - zizmor + actionlint
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read # leer el repo
+      security-events: write # subir SARIF a Code Scanning
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@cc914d7f3750a2d13d75c7f184a1060aa0e9d482 # v0.6.4
+        with:
+          persona: pedantic
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+  trivy:
+    name: SCA/IaC - Trivy filesystem (vuln + misconfig + secret)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read # leer el repo
+      security-events: write # subir SARIF a Code Scanning
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: CRITICAL,HIGH
+          limit-severities-for-sarif: true
+          format: sarif
+          output: trivy.sarif
+          exit-code: "1"
+      - if: always()
+        uses: github/codeql-action/upload-sarif@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+        with:
+          sarif_file: trivy.sarif
+          category: trivy
+
+  iac:
+    name: IaC - ShellCheck, hadolint, KICS, systemd units
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read # leer el repo
+      security-events: write # subir SARIF a Code Scanning
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: ShellCheck (installer and scripts)
+        run: |
+          mapfile -t files < <(git ls-files '*.sh')
+          if [ "${#files[@]}" -gt 0 ]; then shellcheck --severity=warning "${files[@]}"; else echo "No shell scripts yet."; fi
+      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          recursive: true
+          dockerfile: "Containerfile*"
+          failure-threshold: warning
+      - uses: Checkmarx/kics-github-action@05aa5eb70eede1355220f4ca5238d96b397e30a6 # v2.1.20
+        with:
+          path: .
+          fail_on: high
+          output_formats: sarif
+          output_path: kics-results
+      - if: always() && hashFiles('kics-results/results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+        with:
+          sarif_file: kics-results/results.sarif
+          category: kics
+      - name: systemd-analyze verify (units del control plane, con stubs de los ExecStart)
+        run: |
+          mapfile -t units < <(git ls-files ':(glob)deploy/**/*.service' ':(glob)deploy/**/*.timer')
+          if [ "${#units[@]}" -eq 0 ]; then echo "No units yet."; exit 0; fi
+          root=$(mktemp -d)
+          mkdir -p "$root/etc/systemd/system"
+          cp "${units[@]}" "$root/etc/systemd/system/"
+          grep -hoE '^Exec[A-Za-z]*=[-@!+:]*(/[^ ]+)' "${units[@]}" | sed -E 's/^[^=]+=[-@!+:]*//' | sort -u | while read -r bin; do
+            mkdir -p "$root$(dirname "$bin")" && printf '#!/bin/sh\n' > "$root$bin" && chmod +x "$root$bin"
+          done
+          for u in "${units[@]}"; do systemd-analyze verify --root="$root" "/etc/systemd/system/$(basename "$u")"; done
+      - name: Quadlet dry-run (Podman 5.4)
+        run: |
+          mapfile -t q < <(git ls-files ':(glob)deploy/**/*.container' ':(glob)deploy/**/*.network' ':(glob)deploy/**/*.volume' ':(glob)deploy/**/*.pod' ':(glob)deploy/**/*.image')
+          if [ "${#q[@]}" -eq 0 ]; then echo "No Quadlets yet."; exit 0; fi
+          dir=$(mktemp -d); cp "${q[@]}" "$dir/"
+          docker run --rm -v "$dir:/q:ro" -e QUADLET_UNIT_DIRS=/q \
+            quay.io/podman/stable:v5.4@sha256:52536d900c9e7e7cc924bb737eb8c570eeaa3c50f6a3b0b563eb0ec9c48807e4 \
+            /usr/libexec/podman/quadlet -dryrun

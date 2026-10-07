@@ -1,0 +1,63 @@
+name: Bug report
+description: Something does not work as documented.
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security issues must not be reported here.** Use private vulnerability reporting as described in SECURITY.md.
+        Remove secrets, tokens and private hostnames from logs before pasting them.
+  - type: input
+    id: version
+    attributes:
+      label: QuadShip version
+      description: Output of `quadshipd --version` (and `quadship-agent --version` if relevant).
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Installer
+        - Control plane / API
+        - Web UI
+        - Agent
+        - Deployments / builds
+        - Databases / bindings / backups
+        - Proxy / domains / TLS
+        - Git / CI gate / previews
+        - MCP server
+        - CLI
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host OS and architecture
+      placeholder: Debian 13, amd64, Podman 5.4
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: For example `journalctl -u quadshipd --since "10 min ago"`, with secrets removed.
+      render: text

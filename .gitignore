@@ -1,0 +1,66 @@
+# ---------- Rust ----------
+/target/
+**/target/
+*.profraw
+*.profdata
+lcov.info
+# Nota: .sqlx/ (metadata de sqlx offline) SÍ se versiona.
+
+# ---------- Fuzzing ----------
+# El corpus semilla (fuzz/corpus/) se versiona; los artefactos de crashes y la cobertura no.
+/fuzz/artifacts/
+/fuzz/coverage/
+/fuzz/target/
+
+# ---------- Frontend (web/) ----------
+node_modules/
+/web/dist/
+/web/.vite/
+/web/coverage/
+/web/playwright-report/
+/web/test-results/
+/web/blob-report/
+*.tsbuildinfo
+.pnpm-store/
+.eslintcache
+
+# ---------- Build / release ----------
+/dist/
+*.cdx.json
+SHA256SUMS
+*.sig
+
+# ---------- Pruebas E2E / seguridad ----------
+/tests/e2e/out/
+*.pcap
+*.pcapng
+zap-report.*
+*.sarif
+/kics-results/
+
+# ---------- Secrets y config local (nunca al repo) ----------
+.env
+.env.*
+!.env.example
+*.local
+*.pem.key
+*.key
+!**/testdata/**/*.key
+*.age
+quadship-kek*
+/secrets/
+
+# ---------- Editores / SO ----------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---------- Herramientas locales ----------
+.claude/settings.local.json
+graphify-out/

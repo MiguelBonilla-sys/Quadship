@@ -1,0 +1,642 @@
+<meta charset="utf-8">
+<title>QuadShip Brand Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: hoja técnica de astillero — columna de rótulo a la izquierda (como una cartela de plano), contenido a la derecha; colapsa a una columna en móvil. */
+:root {
+  /* Marca (fijos, no cambian con el tema) */
+  --brand-casco: #13233A;
+  --brand-oxido: #B4442A;
+  --brand-mamparo: #4F5E72;
+  --brand-niebla: #F4F6F8;
+
+  /* Tema claro */
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --ink: #13233A;
+  --ink-2: #4F5E72;
+  --line: #D3DAE2;
+  --line-strong: #AEB9C6;
+  --oxido: #B4442A;
+  --ok: #1E7A46;
+  --wait: #946000;
+  --fail: #C21F3A;
+  --info: #2C6494;
+  --ok-bg: #E6F3EC;
+  --wait-bg: #FBF1DE;
+  --fail-bg: #FBE7EA;
+  --info-bg: #E6EFF7;
+  --code-bg: #13233A;
+  --code-fg: #E6ECF2;
+  --mark-a: #13233A;
+  --mark-b: #B4442A;
+
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --s-12: .75rem; --s-14: .875rem; --s-16: 1rem; --s-20: 1.25rem; --s-25: 1.5625rem; --s-31: 1.953rem; --s-39: 2.441rem; --s-49: 3.052rem;
+  --r: 4px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1522; --surface: #13233A; --ink: #E6ECF2; --ink-2: #9AA8B8; --line: #24374F; --line-strong: #3A4F69;
+    --oxido: #E8714F; --ok: #4CC38A; --wait: #E3A63D; --fail: #F27387; --info: #74AEE0;
+    --ok-bg: #12301F; --wait-bg: #33260C; --fail-bg: #3A1620; --info-bg: #142C44;
+    --code-bg: #060D17; --code-fg: #E6ECF2; --mark-a: #E6ECF2; --mark-b: #E8714F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1522; --surface: #13233A; --ink: #E6ECF2; --ink-2: #9AA8B8; --line: #24374F; --line-strong: #3A4F69;
+  --oxido: #E8714F; --ok: #4CC38A; --wait: #E3A63D; --fail: #F27387; --info: #74AEE0;
+  --ok-bg: #12301F; --wait-bg: #33260C; --fail-bg: #3A1620; --info-bg: #142C44;
+  --code-bg: #060D17; --code-fg: #E6ECF2; --mark-a: #E6ECF2; --mark-b: #E8714F;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: var(--s-16); line-height: 1.6;
+  padding-inline: 16px; padding-block: 0 64px;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1080px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); font-stretch: 112%; text-wrap: balance; margin: 0; line-height: 1.15; }
+h2 { font-size: var(--s-31); font-weight: 750; letter-spacing: -.01em; }
+h3 { font-size: var(--s-20); font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+code, .mono { font-family: var(--f-mono); font-size: .92em; }
+a { color: var(--info); }
+:focus-visible { outline: 2px solid var(--oxido); outline-offset: 2px; border-radius: 2px; }
+.label {
+  font-family: var(--f-mono); font-size: var(--s-12); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2);
+}
+.muted { color: var(--ink-2); }
+
+/* Cabecera */
+.masthead { display: grid; gap: 28px; padding-block: 56px 48px; border-bottom: 1px solid var(--line); }
+.masthead .lockup { display: flex; align-items: center; gap: 18px; }
+.masthead .lockup svg { width: 72px; height: 72px; flex: none; }
+.wordmark { font-family: var(--f-display); font-stretch: 118%; font-weight: 760; letter-spacing: -.015em; line-height: 1; }
+.masthead .wordmark { font-size: clamp(2.6rem, 8vw, 4.6rem); }
+.masthead .thesis { font-size: var(--s-20); line-height: 1.5; max-width: 52ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.meta div { display: grid; gap: 2px; }
+.meta b { font-weight: 600; font-size: var(--s-14); }
+
+/* Secciones: cartela + contenido */
+section.block { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding-block: 56px; border-bottom: 1px solid var(--line); }
+section.block > header { display: grid; gap: 8px; align-content: start; align-self: start; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.content { display: grid; gap: 32px; min-width: 0; }
+.lede { font-size: var(--s-20); line-height: 1.5; }
+@media (max-width: 760px) {
+  section.block { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block: 40px; }
+  section.block > header { position: static; }
+}
+
+.why { display: grid; gap: 6px; border-left: 2px solid var(--line-strong); padding-left: 16px; }
+.why .label { color: var(--oxido); }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 10px; min-width: 0; }
+
+/* Personalidad */
+.trait { display: grid; gap: 8px; }
+.trait h3 { font-size: var(--s-20); }
+.isnot { font-size: var(--s-14); color: var(--ink-2); }
+.isnot b { color: var(--ink); font-weight: 600; }
+
+/* Logo */
+.stage { border-radius: var(--r); border: 1px solid var(--line); display: grid; place-items: center; padding: 40px 20px; min-height: 200px; }
+.stage.light { background: #FFFFFF; }
+.stage.dark { background: #13233A; border-color: #13233A; }
+.stage.oxide { background: #B4442A; border-color: #B4442A; }
+.lockup-h { display: flex; align-items: center; gap: .42em; font-size: 2.4rem; }
+.lockup-h svg { width: 1.2em; height: 1.2em; flex: none; }
+.stage.light .wordmark { color: #13233A; }
+.stage.dark .wordmark, .stage.oxide .wordmark { color: #FFFFFF; }
+.stage figcaption { margin-top: 18px; }
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+figure > figcaption { font-size: var(--s-14); color: var(--ink-2); }
+
+.construct { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 28px; align-items: center; }
+.construct svg { width: 100%; height: auto; max-width: 260px; }
+.construct ol { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+@media (max-width: 640px) { .construct { grid-template-columns: minmax(0, 1fr); } }
+
+.sizes { display: flex; flex-wrap: wrap; align-items: end; gap: 28px; }
+.sizes figure { justify-items: start; }
+.sizes svg { display: block; }
+
+.donts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.dont { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 14px 14px; display: grid; gap: 12px; justify-items: center; text-align: center; font-size: var(--s-14); }
+.dont .x { color: var(--fail); font-weight: 700; font-family: var(--f-mono); font-size: var(--s-12); letter-spacing: .06em; }
+.dont svg { width: 56px; height: 56px; }
+
+/* Color */
+.swatch { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); display: grid; min-width: 0; }
+.swatch .chip { height: 112px; display: flex; align-items: end; padding: 12px; font-family: var(--f-mono); font-size: var(--s-12); }
+.swatch .body { padding: 14px; display: grid; gap: 6px; }
+.swatch .name { font-family: var(--f-display); font-stretch: 112%; font-weight: 700; font-size: var(--s-20); }
+.swatch .vals { font-family: var(--f-mono); font-size: var(--s-12); color: var(--ink-2); display: grid; gap: 2px; }
+.swatch p { font-size: var(--s-14); }
+.copy-hex { all: unset; cursor: pointer; border-bottom: 1px dotted currentColor; }
+.copy-hex:focus-visible { outline: 2px solid var(--oxido); outline-offset: 2px; }
+
+.ratio { display: flex; flex-wrap: wrap; gap: 4px; height: 28px; border-radius: var(--r); overflow: hidden; }
+.ratio span { display: block; height: 100%; }
+
+.status-list { display: grid; gap: 10px; }
+.state {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px;
+  font-family: var(--f-mono); font-size: var(--s-12); font-weight: 600; white-space: nowrap; border: 1px solid transparent;
+}
+.state i { font-style: normal; width: 1em; text-align: center; }
+.state.ok { color: var(--ok); background: var(--ok-bg); }
+.state.wait { color: var(--wait); background: var(--wait-bg); }
+.state.fail { color: var(--fail); background: var(--fail-bg); }
+.state.info { color: var(--info); background: var(--info-bg); }
+.state.idle { color: var(--ink-2); border-color: var(--line-strong); }
+
+table { border-collapse: collapse; width: 100%; font-size: var(--s-14); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: var(--s-12); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+td.num { font-variant-numeric: tabular-nums; font-family: var(--f-mono); white-space: nowrap; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+
+/* Tipografía */
+.face { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; padding-block: 24px; border-top: 1px solid var(--line); }
+.face:first-child { border-top: 0; padding-top: 0; }
+.face .sample-big { font-size: var(--s-49); line-height: 1.05; overflow-wrap: anywhere; }
+.face .sample-big.display { font-family: var(--f-display); font-stretch: 118%; font-weight: 760; letter-spacing: -.015em; }
+.face .sample-big.body { font-family: var(--f-body); font-weight: 600; }
+.face .sample-big.mono { font-family: var(--f-mono); font-size: var(--s-31); }
+@media (max-width: 760px) { .face { grid-template-columns: minmax(0, 1fr); } }
+
+.confusables { display: flex; flex-wrap: wrap; gap: 8px; }
+.confusables span { font-family: var(--f-mono); font-size: var(--s-25); border: 1px solid var(--line); border-radius: var(--r); padding: 4px 12px; background: var(--surface); }
+
+.scale { display: grid; gap: 0; }
+.scale-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; align-items: baseline; padding-block: 10px; border-bottom: 1px solid var(--line); }
+.scale-row .label { white-space: nowrap; }
+.scale-row div:last-child { min-width: 0; overflow-wrap: anywhere; }
+
+/* Aplicaciones */
+.app { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; min-width: 0; }
+.app-top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.app-top .wordmark { font-size: var(--s-20); }
+.app-top svg { width: 22px; height: 22px; }
+.app-top .org { margin-left: auto; font-size: var(--s-14); color: var(--ink-2); }
+.deploys { display: grid; }
+.deploy { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: var(--s-14); }
+.deploy:last-child { border-bottom: 0; }
+.deploy .what { min-width: 0; display: grid; gap: 2px; }
+.deploy .what b { font-weight: 600; }
+.deploy .what span { color: var(--ink-2); font-family: var(--f-mono); font-size: var(--s-12); overflow-wrap: anywhere; }
+.deploy .when { color: var(--ink-2); font-size: var(--s-12); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 560px) { .deploy { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+.btn { font: 600 var(--s-14)/1 var(--f-body); padding: 10px 16px; border-radius: var(--r); border: 1px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.btn.danger { background: transparent; color: var(--fail); border-color: var(--fail); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.ai-note { border: 1px dashed var(--line-strong); border-radius: var(--r); padding: 12px 14px; font-size: var(--s-14); display: grid; gap: 6px; }
+.ai-note .label { color: var(--info); }
+
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: var(--r); padding: 18px 20px; overflow-x: auto; font-family: var(--f-mono); font-size: var(--s-14); line-height: 1.65; }
+pre .p { color: #8FA0B4; }
+pre .g { color: #4CC38A; }
+pre .y { color: #E3A63D; }
+pre .o { color: #E8714F; }
+
+/* Voz */
+.voice { display: grid; gap: 12px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.say, .avoid { border-radius: var(--r); padding: 14px 16px; display: grid; gap: 6px; font-size: var(--s-14); border: 1px solid var(--line); background: var(--surface); }
+.say .label { color: var(--ok); }
+.avoid .label { color: var(--fail); }
+.avoid p { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--fail); text-decoration-thickness: 1px; }
+
+/* Tokens */
+.code-wrap { position: relative; }
+.copy { position: absolute; top: 10px; right: 10px; font: 600 var(--s-12)/1 var(--f-mono); padding: 8px 10px; border-radius: var(--r); border: 1px solid #3A4F69; background: #13233A; color: #E6ECF2; cursor: pointer; }
+
+footer { padding-block: 40px 0; display: flex; flex-wrap: wrap; gap: 12px 32px; font-size: var(--s-14); color: var(--ink-2); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .spin { display: inline-block; animation: spin 1.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Isotipo: 2×2 compartimentos rotados 45°. Lado 9.5, mamparo (gap) 2, radio 1.2. -->
+    <symbol id="qs-mark" viewBox="0 0 32 32">
+      <g transform="rotate(45 16 16)">
+        <rect x="5.5" y="5.5" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)"/>
+        <rect x="17" y="5.5" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)"/>
+        <rect x="5.5" y="17" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)"/>
+        <rect x="17" y="17" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-b)"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<header class="masthead">
+  <span class="label">Brand guide · v1.0 · octubre 2026</span>
+  <div class="lockup">
+    <svg role="img" aria-label="Isotipo de QuadShip"><use href="#qs-mark"/></svg>
+    <span class="wordmark">quadship</span>
+  </div>
+  <p class="thesis">Un PaaS self-hosted que se comporta como un buen barco: compartimentos estancos, nada a bordo corre como root y nadie zarpa con el CI en rojo. La marca tiene que transmitir eso mismo. Precisión, aislamiento y calma.</p>
+  <div class="meta">
+    <div><span class="label">Producto</span><b>QuadShip · quadshipd · quadship-agent</b></div>
+    <div><span class="label">Para</span><b>Devs indie y equipos de 2 a 10 que operan sus VPS</b></div>
+    <div><span class="label">UI</span><b>Vue 3 + PrimeVue unstyled + Tailwind (ADR-0011)</b></div>
+  </div>
+</header>
+
+<!-- ESENCIA -->
+<section class="block" id="esencia">
+  <header><span class="label">Esencia</span><h2>Quién es la marca</h2></header>
+  <div class="content">
+    <p class="lede">QuadShip le habla a gente que ya se quemó con un panel que corre como root, con un upgrade que rompió producción o con un deploy que salió con los tests en rojo. No necesitan entusiasmo. Necesitan saber exactamente qué está pasando en su server.</p>
+    <div class="grid-3">
+      <div class="trait">
+        <span class="label">01 · rasgo</span>
+        <h3>Preciso</h3>
+        <p>Nombra las cosas como son: SHA, digest, UID, slot. Si un número importa, se muestra completo.</p>
+        <p class="isnot"><b>No es</b> vago ni simplificado de más.</p>
+      </div>
+      <div class="trait">
+        <span class="label">02 · rasgo</span>
+        <h3>Contenido</h3>
+        <p>Cada proyecto en su compartimento. Lo mismo en la marca: un acento, pocas formas, nada que grite.</p>
+        <p class="isnot"><b>No es</b> frío ni corporativo.</p>
+      </div>
+      <div class="trait">
+        <span class="label">03 · rasgo</span>
+        <h3>Confiable</h3>
+        <p>Dice qué hizo, qué no hizo y por qué. Las acciones destructivas esperan a un humano.</p>
+        <p class="isnot"><b>No es</b> alarmista ni promete magia.</p>
+      </div>
+    </div>
+    <div class="why">
+      <span class="label">Por qué el nombre</span>
+      <p><b>Quad</b> viene de Quadlet, la forma nativa en que systemd supervisa contenedores Podman y el corazón técnico del producto. <b>Ship</b> es lo que hace el usuario: shippear. Juntos también evocan el barco, y de ahí sale todo el sistema visual. El nombre queda sujeto a la verificación marcaria pendiente (RL-026).</p>
+    </div>
+  </div>
+</section>
+
+<!-- LOGO -->
+<section class="block" id="logo">
+  <header><span class="label">Logo</span><h2>Compartimentos estancos</h2></header>
+  <div class="content">
+    <p class="lede">Un rombo partido en cuatro compartimentos separados por mamparos. Así se construyen los cascos para que, si uno se inunda, el barco siga a flote. Y así funciona QuadShip: un usuario Linux por proyecto, Podman rootless, y si el panel se cae las apps siguen corriendo.</p>
+
+    <div class="grid-3">
+      <figure>
+        <div class="stage light"><div class="lockup-h"><svg aria-hidden="true" style="--mark-a:#13233A;--mark-b:#B4442A"><use href="#qs-mark"/></svg><span class="wordmark">quadship</span></div></div>
+        <figcaption>Principal. Casco sobre blanco o niebla.</figcaption>
+      </figure>
+      <figure>
+        <div class="stage dark"><div class="lockup-h"><svg aria-hidden="true" style="--mark-a:#FFFFFF;--mark-b:#E8714F"><use href="#qs-mark"/></svg><span class="wordmark">quadship</span></div></div>
+        <figcaption>Invertido. Sobre casco o fondos oscuros; el óxido se aclara a #E8714F.</figcaption>
+      </figure>
+      <figure>
+        <div class="stage oxide"><div class="lockup-h"><svg aria-hidden="true" style="--mark-a:#FFFFFF;--mark-b:#13233A"><use href="#qs-mark"/></svg><span class="wordmark">quadship</span></div></div>
+        <figcaption>Sobre óxido. Solo en piezas de marketing, nunca dentro del producto.</figcaption>
+      </figure>
+    </div>
+
+    <div class="construct">
+      <svg viewBox="0 0 32 32" role="img" aria-label="Construcción del isotipo sobre grilla">
+        <g style="stroke:var(--line-strong)" stroke-width=".08">
+          <path d="M0 4H32M0 8H32M0 12H32M0 16H32M0 20H32M0 24H32M0 28H32M4 0V32M8 0V32M12 0V32M16 0V32M20 0V32M24 0V32M28 0V32"/>
+        </g>
+        <g transform="rotate(45 16 16)">
+          <rect x="5.5" y="5.5" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)" fill-opacity=".9"/>
+          <rect x="17" y="5.5" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)" fill-opacity=".9"/>
+          <rect x="5.5" y="17" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)" fill-opacity=".9"/>
+          <rect x="17" y="17" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-b)"/>
+          <rect x="5.5" y="5.5" width="21" height="21" fill="none" style="stroke:var(--oxido)" stroke-width=".12" stroke-dasharray=".5 .4"/>
+        </g>
+        <path d="M16 0V32" style="stroke:var(--info)" stroke-width=".12" stroke-dasharray=".6 .4"/>
+      </svg>
+      <ol>
+        <li><b>Grilla de 2×2</b> con lados de 9,5 unidades y mamparos de 2 unidades (un 21 % del lado). El mamparo es lo que hace legible la idea: sin él, el símbolo es solo un rombo.</li>
+        <li><b>Rotación de 45°.</b> Aparece como rombo, el mismo ◆ que ya usan los wireframes, y queda lejos de la grilla ortogonal de cuatro cuadrados que usan otras marcas.</li>
+        <li><b>El compartimento inferior va en óxido.</b> Es el color con que se pinta el casco bajo la línea de flotación: la parte que trabaja sin que nadie la vea. Es tu proyecto, aislado y a flote.</li>
+        <li><b>Esquinas de 1,2 unidades.</b> Suavizan lo justo para que a 16 px no vibren los vértices, sin volverse blandas.</li>
+      </ol>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Wordmark en minúscula</h3>
+        <p>El logotipo es <code>quadship</code> en minúscula, como el binario que la gente tipea en la terminal. En prosa se escribe QuadShip, con dos mayúsculas. Archivo a 118 % de ancho y peso 760, tracking −1,5 %.</p>
+      </div>
+      <div class="panel">
+        <h3>Área de protección y tamaño mínimo</h3>
+        <p>Alrededor del logo, dejá libre como mínimo la mitad de la altura del isotipo. El isotipo solo funciona desde 16 px; el lockup con wordmark, desde 96 px de ancho.</p>
+      </div>
+    </div>
+
+    <div class="sizes" aria-label="Isotipo a distintos tamaños">
+      <figure><svg width="16" height="16" aria-hidden="true"><use href="#qs-mark"/></svg><figcaption class="mono">16 px · favicon</figcaption></figure>
+      <figure><svg width="24" height="24" aria-hidden="true"><use href="#qs-mark"/></svg><figcaption class="mono">24 px · sidebar</figcaption></figure>
+      <figure><svg width="32" height="32" aria-hidden="true"><use href="#qs-mark"/></svg><figcaption class="mono">32 px</figcaption></figure>
+      <figure><svg width="64" height="64" aria-hidden="true"><use href="#qs-mark"/></svg><figcaption class="mono">64 px · app icon</figcaption></figure>
+    </div>
+
+    <div>
+      <h3 style="margin-bottom:14px">Qué no hacer</h3>
+      <div class="donts">
+        <div class="dont">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5.5" y="5.5" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)"/><rect x="17" y="5.5" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)"/><rect x="5.5" y="17" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)"/><rect x="17" y="17" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-b)"/></svg>
+          <span class="x">✕ SIN ROTAR</span><span>Pierde el rombo y se parece a otras marcas.</span>
+        </div>
+        <div class="dont">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(45 16 16)"><rect x="5.5" y="5.5" width="21" height="21" rx="1.2" style="fill:var(--mark-a)"/></g></svg>
+          <span class="x">✕ SIN MAMPAROS</span><span>Sin separación no hay compartimentos ni idea.</span>
+        </div>
+        <div class="dont">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(45 16 16)"><rect x="5.5" y="5.5" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-b)"/><rect x="17" y="5.5" width="9.5" height="9.5" rx="1.2" style="fill:var(--ok)"/><rect x="5.5" y="17" width="9.5" height="9.5" rx="1.2" style="fill:var(--info)"/><rect x="17" y="17" width="9.5" height="9.5" rx="1.2" style="fill:var(--wait)"/></g></svg>
+          <span class="x">✕ MULTICOLOR</span><span>Los colores de estado no son de la marca.</span>
+        </div>
+        <div class="dont">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16 16) scale(1.35 .75) translate(-16 -16) rotate(45 16 16)"><rect x="5.5" y="5.5" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)"/><rect x="17" y="5.5" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)"/><rect x="5.5" y="17" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-a)"/><rect x="17" y="17" width="9.5" height="9.5" rx="1.2" style="fill:var(--mark-b)"/></g></svg>
+          <span class="x">✕ DEFORMAR</span><span>Escalá siempre en proporción.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLOR -->
+<section class="block" id="color">
+  <header><span class="label">Color</span><h2>Casco, óxido y niebla</h2></header>
+  <div class="content">
+    <p class="lede">La paleta sale del casco de un barco de carga: azul marino sobre la línea de flotación, óxido rojo debajo, acero en los mamparos. Es una paleta de taller, sobria a propósito, porque el usuario va a mirar esta UI durante un incidente.</p>
+
+    <div class="grid-4">
+      <div class="swatch">
+        <div class="chip" style="background:#13233A;color:#E6ECF2">Aa 15,8:1</div>
+        <div class="body"><span class="name">Casco</span><span class="vals"><button class="copy-hex" type="button">#13233A</button><span>oscuro: #E6ECF2</span></span><p>Texto, wordmark y acción primaria. Es la tinta de la marca.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="chip" style="background:#B4442A;color:#FFFFFF">Aa 5,5:1</div>
+        <div class="body"><span class="name">Óxido</span><span class="vals"><button class="copy-hex" type="button">#B4442A</button><span>oscuro: #E8714F</span></span><p>El acento. En el producto aparece solo en el logo y el anillo de foco.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="chip" style="background:#4F5E72;color:#FFFFFF">Aa 6,6:1</div>
+        <div class="body"><span class="name">Mamparo</span><span class="vals"><button class="copy-hex" type="button">#4F5E72</button><span>oscuro: #9AA8B8</span></span><p>Texto secundario, metadatos, timestamps. Gris acerado, con sesgo azul.</p></div>
+      </div>
+      <div class="swatch">
+        <div class="chip" style="background:#F4F6F8;color:#13233A;box-shadow:inset 0 -1px 0 #D3DAE2">Aa 14,6:1</div>
+        <div class="body"><span class="name">Niebla</span><span class="vals"><button class="copy-hex" type="button">#F4F6F8</button><span>oscuro: #0B1522</span></span><p>Fondo de página. Las superficies van en blanco puro encima.</p></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <span class="label">Proporción de uso</span>
+        <div class="ratio" aria-label="Niebla 60 %, blanco 25 %, casco 10 %, mamparo 4 %, óxido 1 %">
+          <span style="flex:60;background:#F4F6F8;box-shadow:inset 0 0 0 1px #D3DAE2"></span>
+          <span style="flex:25;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3DAE2"></span>
+          <span style="flex:10;background:#13233A"></span>
+          <span style="flex:4;background:#4F5E72"></span>
+          <span style="flex:1;background:#B4442A"></span>
+        </div>
+        <p class="muted" style="font-size:var(--s-14)">60 niebla · 25 blanco · 10 casco · 4 mamparo · 1 óxido. Si el óxido pasa del 5 % de una pantalla, sobra.</p>
+      </div>
+      <div class="why">
+        <span class="label">La regla que ordena todo</span>
+        <p><b>Dentro del producto, el color significa estado.</b> Los únicos tonos saturados de la UI operativa son verde, ámbar, rojo y azul de estado. Si la marca también pintara botones y links de color, un deploy fallido competiría con un botón. Por eso las acciones van en casco y el óxido queda fuera de todo lo que comunique estado.</p>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="margin-bottom:6px">Colores de estado</h3>
+      <p class="muted" style="margin-bottom:16px">Nunca van solos: cada estado lleva un glifo y su nombre, porque la UI no puede depender solo del color (RNF-051). El óxido no se usa para errores; el rojo de falla es más frío y saturado para que no se confundan.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Estado</th><th>Token</th><th>Claro</th><th>Oscuro</th><th>Contraste</th><th>Se usa en</th></tr></thead>
+          <tbody>
+            <tr><td><span class="state ok"><i>✓</i>healthy</span></td><td class="num">--ok</td><td class="num">#1E7A46</td><td class="num">#4CC38A</td><td class="num">5,4 / 7,1</td><td>CI en verde, deploy healthy, backup verificado</td></tr>
+            <tr><td><span class="state wait"><i>◔</i>waiting_ci</span></td><td class="num">--wait</td><td class="num">#946000</td><td class="num">#E3A63D</td><td class="num">5,3 / 7,4</td><td>Esperando checks, aprobación pendiente, cert por vencer</td></tr>
+            <tr><td><span class="state fail"><i>✕</i>failed</span></td><td class="num">--fail</td><td class="num">#C21F3A</td><td class="num">#F27387</td><td class="num">5,9 / 5,7</td><td>Deploy fallido, healthcheck caído, acción destructiva</td></tr>
+            <tr><td><span class="state info"><i><span class="spin">↻</span></i>deploying</span></td><td class="num">--info</td><td class="num">#2C6494</td><td class="num">#74AEE0</td><td class="num">6,3 / 6,7</td><td>En curso, links, información neutra</td></tr>
+            <tr><td><span class="state idle"><i>○</i>stopped</span></td><td class="num">--ink-2</td><td class="num">#4F5E72</td><td class="num">#9AA8B8</td><td class="num">6,6 / 6,5</td><td>Detenido, cancelado, sin datos</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:var(--s-12);margin-top:8px">Contraste medido contra la superficie (blanco en claro, #13233A en oscuro). Todos pasan WCAG AA para texto normal.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TIPOGRAFÍA -->
+<section class="block" id="tipografia">
+  <header><span class="label">Tipografía</span><h2>Rótulo, lectura y terminal</h2></header>
+  <div class="content">
+    <p class="lede">Tres familias, todas en Google Fonts y con licencia OFL, así que se pueden embeber en el binario con rust-embed sin depender de un CDN en el panel self-hosted.</p>
+
+    <div>
+      <div class="face">
+        <div class="sample-big display">quadship</div>
+        <div style="display:grid;gap:8px">
+          <span class="label">Display · Archivo, ancho 112–118 %</span>
+          <p>Un grotesco con eje de ancho. Expandido y en peso alto recuerda a las letras pintadas en un casco o en un contenedor: se leen de lejos y no tienen adornos. Se usa en el wordmark y en títulos; nunca en párrafos.</p>
+        </div>
+      </div>
+      <div class="face">
+        <div class="sample-big body">El slot anterior sigue sirviendo tráfico.</div>
+        <div style="display:grid;gap:8px">
+          <span class="label">Texto · Atkinson Hyperlegible Next</span>
+          <p>La diseñó el Braille Institute para lectores con baja visión. Cada letra que se puede confundir con otra tiene una forma distinta. En un panel donde se leen nombres de servers, dominios y variables, eso evita errores reales. También refuerza el compromiso de accesibilidad del spec.</p>
+        </div>
+      </div>
+      <div class="face">
+        <div class="sample-big mono">sha256:9f2c0e41a</div>
+        <div style="display:grid;gap:8px">
+          <span class="label">Mono · Atkinson Hyperlegible Mono</span>
+          <p>Para SHAs, digests, tokens, UIDs, logs y la CLI. Es la misma familia que el texto, así que convive sin choques. Lo importante está acá:</p>
+          <div class="confusables" aria-label="Pares de caracteres que se distinguen">
+            <span>0O</span><span>1lI</span><span>5S</span><span>8B</span><span>rn m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="margin-bottom:12px">Escala (razón 1,25, base 16 px)</h3>
+      <div class="scale">
+        <div class="scale-row"><span class="label">49 · H1</span><div style="font-family:var(--f-display);font-stretch:118%;font-weight:760;font-size:var(--s-49);line-height:1.05">Proyectos</div></div>
+        <div class="scale-row"><span class="label">31 · H2</span><div style="font-family:var(--f-display);font-stretch:112%;font-weight:750;font-size:var(--s-31);line-height:1.15">Deploy #142</div></div>
+        <div class="scale-row"><span class="label">20 · H3</span><div style="font-family:var(--f-display);font-stretch:112%;font-weight:700;font-size:var(--s-20)">Variables de entorno</div></div>
+        <div class="scale-row"><span class="label">16 · Texto</span><div>El CI gate deja el deploy en espera hasta que todos los checks requeridos del SHA terminen en verde.</div></div>
+        <div class="scale-row"><span class="label">14 · UI</span><div style="font-size:var(--s-14)">Último deploy hace 3 min por mbonilla</div></div>
+        <div class="scale-row"><span class="label">12 · Mono</span><div class="mono" style="font-size:var(--s-12)">uid=10142 · main@a1b2c3d · 2026-10-07T17:12:04Z</div></div>
+      </div>
+    </div>
+
+    <div class="why">
+      <span class="label">Por qué no Inter</span>
+      <p>Inter es buena, pero es la tipografía por defecto de casi todos los paneles. Atkinson da el mismo rendimiento en UI y tiene un argumento propio, la legibilidad de caracteres ambiguos, que en este producto pesa más que en cualquier otro.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FORMA -->
+<section class="block" id="forma">
+  <header><span class="label">Forma</span><h2>Mamparos, no tarjetas</h2></header>
+  <div class="content">
+    <div class="grid-3">
+      <div class="panel"><span class="label">Radio</span><h3>4 px</h3><p>El mismo radio que el isotipo, en proporción. Pills de estado en 999 px para que se distingan de los botones.</p></div>
+      <div class="panel"><span class="label">Separación</span><h3>Líneas de 1 px</h3><p>La jerarquía se arma con líneas finas, como mamparos entre compartimentos. Sin sombras: no hay nada flotando.</p></div>
+      <div class="panel"><span class="label">Grilla</span><h3>Base 4 px</h3><p>Espaciados de 4, 8, 12, 16, 24, 32, 48. Coincide con la escala de Tailwind, así que no hace falta configurar nada extra.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- APLICACIONES -->
+<section class="block" id="aplicaciones">
+  <header><span class="label">Aplicación</span><h2>Cómo se ve en uso</h2></header>
+  <div class="content">
+    <figure>
+      <div class="app">
+        <div class="app-top">
+          <svg aria-hidden="true"><use href="#qs-mark"/></svg>
+          <span class="wordmark">quadship</span>
+          <span class="org">Org: Acme · web-api / production</span>
+        </div>
+        <div class="deploys">
+          <div class="deploy"><span><span class="state info"><i><span class="spin">↻</span></i>deploying</span></span><span class="what"><b>Deploy #143</b><span>main@e7d10f2 · slot green · pull de la imagen</span></span><span class="when">ahora</span></div>
+          <div class="deploy"><span><span class="state wait"><i>◔</i>waiting_ci</span></span><span class="what"><b>Deploy #144</b><span>main@5c3a9b1 · 3 de 4 checks en verde</span></span><span class="when">hace 1 min</span></div>
+          <div class="deploy"><span><span class="state ok"><i>✓</i>healthy</span></span><span class="what"><b>Deploy #142</b><span>main@a1b2c3d · sha256:9f2c…e41a</span></span><span class="when">hace 3 h</span></div>
+          <div class="deploy"><span><span class="state fail"><i>✕</i>failed</span></span><span class="what"><b>Deploy #141</b><span>feat/billing@0b77e3c · /health respondió 503 durante 60 s</span></span><span class="when">ayer 18:40</span></div>
+        </div>
+      </div>
+      <figcaption>Lista de deploys. El único color fuerte en pantalla es el estado; el óxido aparece solo en el isotipo.</figcaption>
+    </figure>
+
+    <div class="grid-2">
+      <div class="panel">
+        <span class="label">Botones</span>
+        <div class="btn-row">
+          <button class="btn" type="button">Desplegar</button>
+          <button class="btn ghost" type="button">Ver logs</button>
+          <button class="btn danger" type="button">Eliminar base</button>
+        </div>
+        <p class="muted" style="font-size:var(--s-14)">Primario en casco, secundario con borde, destructivo en rojo y sin relleno. Tabulá para ver el foco en óxido.</p>
+      </div>
+      <div class="panel">
+        <span class="label">Salida de IA (RF-223)</span>
+        <div class="ai-note">
+          <span class="label">Generado por IA · puede ser incorrecto</span>
+          <p>El contenedor arranca, pero la app escucha en el puerto 3000 y el healthcheck consulta el 8080. Revisá <code>PORT</code> en las variables de entorno.</p>
+        </div>
+        <p class="muted" style="font-size:var(--s-14)">Borde punteado y rótulo fijo: se distingue del contenido del sistema sin alarmar.</p>
+      </div>
+    </div>
+
+    <figure>
+<pre><span class="p">$</span> quadship deploy web-api --env production
+<span class="y">◔</span> esperando CI para a1b2c3d <span class="p">(3/4 checks en verde)</span>
+<span class="g">✓</span> CI en verde · build sha256:9f2c…e41a
+<span class="g">✓</span> slot green healthy en 6,2 s
+<span class="g">✓</span> tráfico en green · blue queda listo para rollback
+<span class="p">  https://api.acme.dev · deploy #142</span></pre>
+      <figcaption>CLI. Mismos glifos y mismos colores de estado que la UI, para que se lean igual en los dos lados.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- VOZ -->
+<section class="block" id="voz">
+  <header><span class="label">Voz</span><h2>Como un buen jefe de máquinas</h2></header>
+  <div class="content">
+    <p class="lede">Habla poco, dice exactamente qué pasó y qué hacer. Usa los términos técnicos correctos porque el lector los conoce. No festeja ni se disculpa.</p>
+    <div class="voice">
+      <div class="pair">
+        <div class="say"><span class="label">Sí</span><p>El deploy #141 falló: <code>/health</code> respondió 503 durante 60 s. El slot anterior sigue sirviendo tráfico.</p></div>
+        <div class="avoid"><span class="label">No</span><p>¡Ups! Algo salió mal con tu deploy. Intentá de nuevo.</p></div>
+      </div>
+      <div class="pair">
+        <div class="say"><span class="label">Sí</span><p>Esperando CI: 3 de 4 checks en verde.</p></div>
+        <div class="avoid"><span class="label">No</span><p>Procesando, ya casi está…</p></div>
+      </div>
+      <div class="pair">
+        <div class="say"><span class="label">Sí</span><p>Claude Code pide eliminar la base <code>pg-prod</code>. No se ejecuta nada hasta que lo apruebes.</p></div>
+        <div class="avoid"><span class="label">No</span><p>Tu asistente de IA quiere hacer cambios mágicos en tu infraestructura.</p></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="panel"><h3>Idioma</h3><p>La UI se escribe en español neutro con tuteo, y en inglés para la versión internacional. Los nombres de estado (<code>waiting_ci</code>, <code>healthy</code>) no se traducen: son los mismos en la API, la CLI y el MCP.</p></div>
+      <div class="panel"><h3>Nombres de terceros</h3><p>Coolify, Dokploy, GitHub y Podman se nombran solo para describir compatibilidad, sin logos ni nada que sugiera una alianza (RL-025).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TOKENS -->
+<section class="block" id="tokens">
+  <header><span class="label">Tokens</span><h2>Para el frontend</h2></header>
+  <div class="content">
+    <p>Variables CSS listas para el <code>web/</code> en Vue + Tailwind. El tema oscuro solo redefine los tokens.</p>
+    <div class="code-wrap">
+      <button class="copy" type="button" id="copy-tokens">Copiar</button>
+<pre id="tokens-src">:root {
+  --qs-bg: #F4F6F8;      --qs-surface: #FFFFFF;
+  --qs-ink: #13233A;     --qs-ink-2: #4F5E72;
+  --qs-line: #D3DAE2;    --qs-oxido: #B4442A;
+  --qs-ok: #1E7A46;      --qs-wait: #946000;
+  --qs-fail: #C21F3A;    --qs-info: #2C6494;
+  --qs-radius: 4px;
+  --qs-font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --qs-font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --qs-font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  --qs-bg: #0B1522;      --qs-surface: #13233A;
+  --qs-ink: #E6ECF2;     --qs-ink-2: #9AA8B8;
+  --qs-line: #24374F;    --qs-oxido: #E8714F;
+  --qs-ok: #4CC38A;      --qs-wait: #E3A63D;
+  --qs-fail: #F27387;    --qs-info: #74AEE0;
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>QuadShip brand guide v1.0</span>
+  <span>Apache-2.0 · fuentes bajo SIL OFL 1.1</span>
+  <span>Fuente: docs/design/brand-guide.html</span>
+</footer>
+
+</div>
+
+<script>
+async function copyText(text, btn, done) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = done; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(btn); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+}
+document.querySelectorAll('.copy-hex').forEach(b => {
+  const hex = b.textContent;
+  b.addEventListener('click', () => { copyText(hex, b, 'Copiado'); setTimeout(() => b.textContent = hex, 1400); });
+});
+const ct = document.getElementById('copy-tokens');
+ct.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(document.getElementById('tokens-src').textContent); ct.textContent = 'Copiado'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById('tokens-src')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ct.textContent = 'Seleccionado'; }
+  setTimeout(() => ct.textContent = 'Copiar', 1400);
+});
+</script>

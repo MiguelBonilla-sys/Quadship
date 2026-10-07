@@ -1,0 +1,66 @@
+# Fuzzing con cargo-fuzz: 10 min por target en PRs que tocan crates/fuzz, 1 h por target nightly.
+name: fuzz
+
+on:
+  pull_request:
+    paths: ["crates/**", "fuzz/**"]
+  schedule:
+    - cron: "41 1 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  targets:
+    name: List fuzz targets
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read # leer el repo
+    outputs:
+      targets: ${{ steps.list.outputs.targets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        run: |
+          targets=$(find fuzz/fuzz_targets -maxdepth 1 -name '*.rs' -exec basename {} .rs \; 2>/dev/null | jq -R . | jq -cs .)
+          echo "targets=${targets:-[]}" >> "$GITHUB_OUTPUT"
+
+  fuzz:
+    name: Fuzz ${{ matrix.target }}
+    needs: targets
+    if: needs.targets.outputs.targets != '[]'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read # leer el repo
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.targets.outputs.targets) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install nightly and cargo-fuzz
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo +nightly install cargo-fuzz --version 0.13.2 --locked
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: fuzz
+      - name: Run
+        env:
+          TARGET: ${{ matrix.target }}
+          MAX_TIME: ${{ github.event_name == 'schedule' && '3600' || '600' }}
+        run: cargo +nightly fuzz run "$TARGET" -- -max_total_time="$MAX_TIME"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-artifacts-${{ matrix.target }}
+          path: fuzz/artifacts/
+          retention-days: 30

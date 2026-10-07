@@ -1,0 +1,20 @@
+QuadShip
+Copyright 2026 The QuadShip Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------
+Third-party attributions
+-------------------------------------------------------------------------------
+
+Service templates (planned, milestone M5)
+  The one-click service catalog is derived from the service templates of
+  Coolify (https://github.com/coollabsio/coolify), Copyright coollabs.io,
+  licensed under the Apache License, Version 2.0. Templates are converted from
+  docker-compose to Podman Quadlet units and their magic variables are mapped to
+  QuadShip equivalents; each converted template records the upstream commit
+  it was derived from. The software deployed by each template is distributed
+  by its own authors under its own license.
+
+Additional attributions for bundled dependencies are generated at release time
+in THIRD-PARTY-LICENSES (cargo-about / license-checker).

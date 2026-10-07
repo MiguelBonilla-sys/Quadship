@@ -1,0 +1,53 @@
+# Reglas propias de QuadShip (docs/engineering/coding-standards.md §1.6 y §2.2).
+rules:
+  - id: qs-sql-format
+    languages: [rust]
+    severity: ERROR
+    message: SQL construido con format!. Usá las macros sqlx::query!/query_as! con parámetros (RS-021).
+    patterns:
+      - pattern-either:
+          - pattern: sqlx::query(&format!(...))
+          - pattern: sqlx::query_as(&format!(...))
+          - pattern: sqlx::query(format!(...).as_str())
+          - pattern: sqlx::query_as::<$T, $R>(&format!(...))
+    paths:
+      exclude:
+        - crates/qs-engine/src/ddl/**
+  - id: qs-no-shell
+    languages: [rust]
+    severity: ERROR
+    message: Invocación de shell. Lanzá el binario con Command::new y argumentos separados (RS-022).
+    pattern-either:
+      - pattern: std::process::Command::new("sh")
+      - pattern: std::process::Command::new("bash")
+      - pattern: tokio::process::Command::new("sh")
+      - pattern: tokio::process::Command::new("bash")
+  - id: qs-ct-compare
+    languages: [rust]
+    severity: WARNING
+    message: Comparación de MAC/token/firma con ==. Usá subtle::ConstantTimeEq (RS-053).
+    patterns:
+      - pattern: $A == $B
+      - metavariable-regex:
+          metavariable: $A
+          regex: (?i).*(signature|hmac|mac|token_hash|digest).*
+  - id: qs-raw-reqwest
+    languages: [rust]
+    severity: ERROR
+    message: HTTP saliente directo. Pasá por qs-app::net::OutboundUrl para la protección anti-SSRF (RS-025).
+    pattern-either:
+      - pattern: reqwest::get(...)
+      - pattern: reqwest::Client::new()
+    paths:
+      exclude:
+        - crates/qs-app/src/net/**
+  - id: qs-no-v-html
+    languages: [generic]
+    severity: ERROR
+    message: v-html con contenido no confiable. Usá el componente SafeMarkdown (RS-026).
+    pattern: v-html=
+    paths:
+      include:
+        - "web/src/**/*.vue"
+      exclude:
+        - web/src/shared/SafeMarkdown.vue
