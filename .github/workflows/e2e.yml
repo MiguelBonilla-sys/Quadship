@@ -37,17 +37,17 @@ jobs:
           if [ "$ARCH" = arm64 ]; then echo "TARGET=aarch64-unknown-linux-musl" >> "$GITHUB_ENV"; else echo "TARGET=x86_64-unknown-linux-musl" >> "$GITHUB_ENV"; fi
           rustup toolchain install
       - run: rustup target add "$TARGET"
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: web/package.json
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
           package-manager-cache: false # el artefacto se ejecuta en la VM
       - name: Build UI (embedded in quadshipd)
         working-directory: web
         run: pnpm install --frozen-lockfile && pnpm build
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build
         run: cargo build --release --locked --target "$TARGET" -p qs-server -p qs-agent -p qs-cli
       - name: Collect binaries
@@ -111,10 +111,10 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y musl-tools
           rustup toolchain install && rustup target add x86_64-unknown-linux-musl
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: web/package.json
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
           package-manager-cache: false # build instrumentado que se ejecuta en la VM
