@@ -1,5 +1,7 @@
 # QuadShip
 
+Project page: [QuadShip on mangel14.dev](https://mangel14.dev/en/projects/quadship)
+
 **Self-hosted PaaS in Rust: Podman + systemd/Quadlet, automatic HTTPS with Caddy, CI-gated deploys, and a first-class MCP server.**
 
 QuadShip lets you deploy applications, databases and one-click services to your own VPS or servers, the same way Coolify or Dokploy do, with a different security model:
